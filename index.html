@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EUROBOND · Nishar Team Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f2f5;--w:#fff;--bd:#dde1ea;--bd2:#c5cbda;
+  --tx:#1a2035;--t2:#4a5878;--t3:#8896b0;
+  --hd:#1a3a6b;--hd2:#0f2850;--hd3:#16305a;--ac:#1b6ec2;
+  --sh:0 2px 8px rgba(0,0,0,.1);--sh2:0 6px 24px rgba(0,0,0,.16)
+}
+body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:12px}
+.app{display:flex;height:100vh;overflow:hidden}
+/* SIDEBAR */
+.sb{width:155px;min-width:155px;background:var(--w);border-right:1px solid var(--bd);display:flex;flex-direction:column}
+.sb-hd{background:var(--hd);padding:11px 13px}
+.sb-row{display:flex;align-items:center;gap:8px}
+.sb-ico{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:6px;font-size:11px;font-weight:900;color:#fff;border:1.5px solid rgba(255,255,255,.3);flex-shrink:0}
+.sb-nm{font-size:13px;font-weight:800;color:#fff}
+.sb-tg{font-size:8px;color:rgba(255,255,255,.6);text-transform:uppercase;letter-spacing:.1em}
+.sb-nav{flex:1;padding:6px}
+.nit{display:flex;align-items:center;gap:7px;padding:9px 10px;border-radius:6px;cursor:pointer;color:var(--t2);font-size:12px;font-weight:500;border-left:3px solid transparent;margin-bottom:2px;transition:all .15s;user-select:none}
+.nit:hover{background:#eef3ff;color:var(--ac)}
+.nit.on{background:#e5eeff;color:var(--ac);font-weight:700;border-left-color:var(--ac)}
+.sb-ft{padding:9px;border-top:1px solid var(--bd)}
+.sb-box{background:linear-gradient(135deg,#e5eeff,#dce6f8);border:1px solid #b8d0f0;border-radius:8px;padding:8px}
+.sb-bl{font-size:8px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+.sb-bv{font-size:19px;font-weight:800;color:var(--ac);margin-top:1px}
+.sb-bs{font-size:9px;color:var(--t3)}
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+/* MULTI-SELECT FILTER BAR */
+.fbar{background:var(--w);border-bottom:2px solid var(--bd);padding:5px 12px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:46px}
+.ftit{font-size:11px;font-weight:700;color:var(--ac);white-space:nowrap;padding-right:8px;margin-right:4px;border-right:2px solid var(--bd)}
+.fd{position:relative;display:flex;flex-direction:column;gap:1px}
+.fd-lbl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--t3)}
+.fd-btn{display:flex;align-items:center;gap:4px;border:1.5px solid var(--bd2);border-radius:5px;padding:3px 7px;background:var(--w);cursor:pointer;font-size:11px;font-weight:600;color:var(--tx);min-width:68px;white-space:nowrap;transition:border-color .12s;user-select:none}
+.fd-btn:hover,.fd-btn.open{border-color:var(--ac)}
+.fd-btn.active{border-color:var(--ac);background:#eef5ff;color:var(--ac)}
+.fd-btn .arr{margin-left:auto;font-size:8px;color:var(--t3);flex-shrink:0}
+.fd-btn .cnt{background:var(--ac);color:#fff;border-radius:9px;padding:1px 5px;font-size:8px;font-weight:700;margin-left:2px;flex-shrink:0}
+.fd-drop{display:none;position:absolute;top:calc(100% + 3px);left:0;background:var(--w);border:1.5px solid var(--bd2);border-radius:7px;box-shadow:var(--sh2);z-index:300;min-width:145px;max-height:230px;overflow-y:auto;padding:4px}
+.fd-drop.open{display:block}
+.fd-opt{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:4px;cursor:pointer;font-size:11px;color:var(--tx);transition:background .1s;user-select:none}
+.fd-opt:hover{background:#eef3ff}
+.fd-opt input[type=checkbox]{accent-color:var(--ac);width:12px;height:12px;cursor:pointer;flex-shrink:0;pointer-events:none}
+.fd-opt.checked{color:var(--ac);font-weight:600}
+.fd-all{border-bottom:1px solid var(--bd);margin-bottom:3px;padding-bottom:5px}
+.fgap{flex:1}
+.xbtn{background:none;border:1.5px solid var(--bd2);color:var(--t2);border-radius:5px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;transition:all .12s;white-space:nowrap}
+.xbtn:hover{border-color:#d83b01;color:#d83b01}
+/* KPI HEADER */
+.kpi-hdr{background:var(--w);border-bottom:1px solid var(--bd);padding:5px 12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-height:46px}
+.kbox{border:1.5px solid var(--bd2);border-radius:7px;padding:5px 11px;min-width:100px}
+.kbox .lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t3);letter-spacing:.05em}
+.kbox .val{font-size:16px;font-weight:800;margin-top:1px}
+.kbox.tgt .val{color:#1b6ec2}.kbox.sls .val{color:#107c10}
+.kbox.sf .val{color:#d83b01}.kbox.gw .val{font-size:13px}
+.csep{width:1px;height:20px;background:var(--bd);margin:0 2px;flex-shrink:0}
+.sp-lbl{font-size:9px;font-weight:700;text-transform:uppercase;color:var(--t3);white-space:nowrap;flex-shrink:0}
+.sp-pills{display:flex;gap:5px;overflow-x:auto;flex:1}
+.sp-pills::-webkit-scrollbar{height:0}
+.pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:12px;border:1.5px solid var(--bd2);background:var(--w);cursor:pointer;font-size:10.5px;font-weight:500;color:var(--t2);white-space:nowrap;user-select:none;flex-shrink:0;transition:all .12s}
+.pill:hover{border-color:var(--ac);background:#eef3ff;color:var(--ac)}
+.pill.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}
+.pill-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:10px 12px 16px;background:var(--bg)}
+.content::-webkit-scrollbar{width:5px}
+.content::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+.pg{display:none}.pg.on{display:block}
+/* PANEL */
+.panel{background:var(--w);border:1px solid var(--bd);border-radius:8px;overflow:hidden;box-shadow:var(--sh);margin-bottom:10px}
+.panel:hover{box-shadow:var(--sh2)}
+.ph{background:var(--hd);padding:6px 11px;display:flex;align-items:center;justify-content:space-between}
+.ph-tit{font-size:11px;font-weight:700;color:#fff}
+.ph-r{display:flex;align-items:center;gap:3px}
+.ph-badge{font-size:8.5px;font-weight:700;padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.2);color:#fff}
+.zb{width:20px;height:20px;border-radius:4px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;transition:background .12s}
+.zb:hover{background:rgba(255,255,255,.3)}
+.pb{padding:8px}
+/* GRIDS */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.g3{display:grid;grid-template-columns:1.2fr 1fr 1.1fr;gap:10px;margin-bottom:10px}
+.row1{display:grid;grid-template-columns:0.5fr 0.9fr 0.7fr 1.2fr;gap:10px;margin-bottom:10px}
+.isplit{display:grid;grid-template-columns:50% 50%}
+.isplit>.pb{border-right:1px solid var(--bd)}
+/* CHART */
+.ch{position:relative;width:100%}
+.ch-140{height:140px}.ch-190{height:190px}.ch-200{height:200px}.ch-230{height:230px}
+/* TABLE */
+.tsc{overflow:auto}
+.tsc::-webkit-scrollbar{width:4px;height:4px}
+.tsc::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+table{width:100%;border-collapse:collapse}
+th{background:var(--hd2);color:#fff;padding:5px 8px;text-align:left;font-size:9.5px;font-weight:700;border-right:1px solid rgba(255,255,255,.1);white-space:nowrap;position:sticky;top:0;z-index:2}
+th:last-child{border-right:none}
+th.r{text-align:right}
+td{padding:4px 8px;border-bottom:1px solid #eef0f5;font-size:10.5px;border-right:1px solid #f0f2f5;white-space:nowrap}
+td:last-child{border-right:none}
+td.r{text-align:right;font-size:10px}
+td.dim{color:var(--t2)}
+tr:hover td{background:#f0f5ff}
+tr.tot td{background:var(--hd2)!important;color:#fff!important;font-weight:700;font-size:11px}
+tr.shd td{background:var(--hd3)!important;color:#fff!important;font-weight:700}
+tr.sub td{padding-left:16px;color:var(--t2)}
+.hi{color:#107c10;font-weight:700}.md{color:#ca5010;font-weight:700}.lo{color:#d83b01;font-weight:700}
+/* MODAL */
+.mbg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:999;align-items:center;justify-content:center}
+.mbg.show{display:flex}
+.mbox{background:var(--w);border-radius:10px;box-shadow:0 20px 60px rgba(0,0,0,.25);width:93vw;max-height:92vh;overflow:hidden;display:flex;flex-direction:column;animation:pop .18s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.mhd{background:var(--hd);padding:10px 15px;display:flex;align-items:center;justify-content:space-between}
+.mhd-t{font-size:13px;font-weight:700;color:#fff}
+.mhd-x{width:25px;height:25px;border-radius:5px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.15);color:#fff;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center}
+.mhd-x:hover{background:rgba(220,60,60,.5)}
+.mbd{flex:1;overflow:auto;padding:14px}
+.mbd .ch{height:420px!important}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:3px}
+@media(max-width:900px){.g2,.g3,.row1,.isplit{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sb">
+  <div class="sb-hd"><div class="sb-row">
+    <div class="sb-ico">EB</div>
+    <div><div class="sb-nm">EUROBOND</div><div class="sb-tg">Nishar Team</div></div>
+  </div></div>
+  <div class="sb-nav">
+    <div class="nit on" onclick="goTab('sales')" id="n-sales"><span>&#128202;</span> Sales Review</div>
+    <div class="nit" onclick="goTab('tour')" id="n-tour"><span>&#128506;</span> Tour</div>
+    <div class="nit" onclick="goTab('enq')" id="n-enq"><span>&#128203;</span> Enquiry</div>
+  </div>
+  <div class="sb-ft"><div class="sb-box">
+    <div class="sb-bl">Records</div>
+    <div class="sb-bv" id="sb-v">&#8212;</div>
+    <div class="sb-bs" id="sb-s">loading&#8230;</div>
+  </div></div>
+</div>
+<div class="main">
+  <div class="fbar" id="fbr"></div>
+  <div class="kpi-hdr">
+    <div class="kbox tgt"><div class="lbl">Target</div><div class="val" id="kv-tgt">&#8212;</div></div>
+    <div class="kbox sls"><div class="lbl">Sales</div><div class="val" id="kv-sls">&#8212;</div></div>
+    <div class="kbox sf"><div class="lbl">Shortfall</div><div class="val" id="kv-sf">&#8212;</div></div>
+    <div class="kbox gw"><div class="lbl">GW %</div><div class="val" id="kv-gw">&#8212;</div></div>
+    <div class="csep"></div>
+    <div class="sp-lbl">&#128100; Sales Person:</div>
+    <div class="sp-pills" id="sp-pills"></div>
+  </div>
+  <div class="content">
+
+    <!-- SALES PAGE -->
+    <div class="pg on" id="pg-sales">
+      <div class="row1">
+        <div class="panel"><div class="ph"><div class="ph-tit">GW %</div></div>
+          <div id="gw-gauge" style="display:flex;align-items:center;justify-content:center;min-height:155px"></div>
+        </div>
+        <div class="panel"><div class="ph"><div class="ph-tit">F.Y. Ach%</div><div class="ph-r"><button class="zb" onclick="Z('fyach','F.Y. Ach%','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-140"><canvas id="C-fyach"></canvas></div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">EXP %</div><div class="ph-r"><button class="zb" onclick="Z('exp','EXP %','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-140"><canvas id="C-exp"></canvas></div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Brandwise Contribution</div><div class="ph-r"><button class="zb" onclick="Z('brndb','Brandwise','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-140"><canvas id="C-brndb"></canvas></div></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Quarterwise Ach%</div><div class="ph-r"><button class="zb" onclick="Z('qtr','Quarterwise Ach%','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-200"><canvas id="C-qtr"></canvas></div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Brandwise Contribution</div><div class="ph-r"><button class="zb" onclick="Z('brndt','Brandwise Table','table','TB-brnd')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:225px"><table><thead>
+            <tr><th rowspan="2">Brand</th><th colspan="2" class="r" style="background:var(--hd3)">2024-25</th><th colspan="2" class="r" style="background:var(--hd3)">2025-26</th><th colspan="2" class="r">Total</th></tr>
+            <tr><th class="r">Sales</th><th class="r">%</th><th class="r">Sales</th><th class="r">%</th><th class="r">Sales</th><th class="r">%</th></tr>
+          </thead><tbody id="TB-brnd"></tbody></table></div></div>
+      </div>
+      <div class="g3">
+        <div class="panel"><div class="ph"><div class="ph-tit">Category</div><div class="ph-r"><button class="zb" onclick="Z('cat','Category','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-190"><canvas id="C-cat"></canvas></div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Categorywise Contribution</div><div class="ph-r"><button class="zb" onclick="Z('catt','Categorywise Table','table','TB-catt')">&#10146;</button></div></div>
+          <div class="tsc"><table><thead>
+            <tr><th rowspan="2">Category</th><th colspan="2" class="r" style="background:var(--hd3)">2024-25</th><th colspan="2" class="r" style="background:var(--hd3)">2025-26</th><th class="r">Total</th></tr>
+            <tr><th class="r">Sales</th><th class="r">%</th><th class="r">Sales</th><th class="r">%</th><th class="r">Sales</th></tr>
+          </thead><tbody id="TB-catt"></tbody></table></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Categorywise Ach%</div><div class="ph-r"><button class="zb" onclick="Z('catach','Categorywise Ach%','table','TB-catach')">&#10146;</button></div></div>
+          <div class="tsc"><table><thead><tr><th>Year</th><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th></tr></thead>
+          <tbody id="TB-catach"></tbody></table></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Code</div><div class="ph-r"><span class="ph-badge" id="B-code"></span><button class="zb" onclick="Z('code','Code','table','TB-code')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:280px"><table><thead>
+            <tr><th rowspan="2">Code</th><th colspan="3" class="r" style="background:var(--hd3)">2024-25</th><th colspan="3" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Sq.Mtr</th><th class="r">Sales</th><th class="r">%</th><th class="r">Sq.Mtr</th><th class="r">Sales</th><th class="r">%</th></tr>
+          </thead><tbody id="TB-code"></tbody></table></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Grade</div><div class="ph-r"><span class="ph-badge" id="B-grade"></span><button class="zb" onclick="Z('grade','Grade','table','TB-grade')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:280px"><table><thead>
+            <tr><th rowspan="2">Grade</th><th colspan="3" class="r" style="background:var(--hd3)">2024-25</th><th colspan="3" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Sq.Mtr</th><th class="r">Sales</th><th class="r">%</th><th class="r">Sq.Mtr</th><th class="r">Sales</th><th class="r">%</th></tr>
+          </thead><tbody id="TB-grade"></tbody></table></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Monthwise</div><div class="ph-r"><button class="zb" onclick="Z('mth','Monthwise','table','TB-mth')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:280px"><table><thead>
+            <tr><th rowspan="2">Month</th><th colspan="5" class="r" style="background:var(--hd3)">2024-25</th><th colspan="5" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th><th class="r">Exp%</th><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th><th class="r">Exp%</th></tr>
+          </thead><tbody id="TB-mth"></tbody></table></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Regionwise</div><div class="ph-r"><button class="zb" onclick="Z('reg','Regionwise','table','TB-reg')">&#10146;</button></div></div>
+          <div class="tsc"><table><thead>
+            <tr><th rowspan="2">Region</th><th colspan="5" class="r" style="background:var(--hd3)">2024-25</th><th colspan="4" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th><th class="r">Exp%</th><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th></tr>
+          </thead><tbody id="TB-reg"></tbody></table></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Sales Personwise</div><div class="ph-r"><button class="zb" onclick="Z('sp','Sales Personwise','table','TB-sp')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:280px"><table><thead>
+            <tr><th rowspan="2">Status / Person</th><th colspan="5" class="r" style="background:var(--hd3)">2024-25</th><th colspan="5" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th><th class="r">Exp%</th><th class="r">Target</th><th class="r">Sales</th><th class="r">Ach%</th><th class="r">Exp</th><th class="r">Exp%</th></tr>
+          </thead><tbody id="TB-sp"></tbody></table></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Sales Personwise Contribution</div><div class="ph-r"><button class="zb" onclick="Z('spc','SP Contribution','table','TB-spc')">&#10146;</button></div></div>
+          <div class="tsc"><table><thead><tr><th>Sales Person</th><th class="r">2024-25</th><th class="r">2025-26</th></tr></thead>
+          <tbody id="TB-spc"></tbody></table></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Partywise Contribution</div><div class="ph-r"><span class="ph-badge" id="B-party"></span><button class="zb" onclick="Z('party','Partywise Contribution','table','TB-party')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:280px"><table><thead>
+            <tr><th rowspan="2">Party Name</th><th colspan="2" class="r" style="background:var(--hd3)">2024-25</th><th colspan="2" class="r" style="background:var(--hd3)">2025-26</th></tr>
+            <tr><th class="r">Sq.Mtr</th><th class="r">Sales</th><th class="r">Sq.Mtr</th><th class="r">Sales</th></tr>
+          </thead><tbody id="TB-party"></tbody></table></div></div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div class="panel"><div class="ph"><div class="ph-tit">Area wise Category</div><div class="ph-r"><button class="zb" onclick="Z('acat','Area wise Category','table','TB-acat')">&#10146;</button></div></div>
+            <div class="tsc" style="max-height:130px"><table><thead>
+              <tr><th rowspan="2">Region</th><th colspan="2" class="r" style="background:var(--hd3)">2024-25</th><th colspan="2" class="r" style="background:var(--hd3)">2025-26</th></tr>
+              <tr><th class="r">Sales</th><th class="r">%</th><th class="r">Sales</th><th class="r">%</th></tr>
+            </thead><tbody id="TB-acat"></tbody></table></div></div>
+          <div class="panel"><div class="ph"><div class="ph-tit">Regionwise Contribution</div><div class="ph-r"><button class="zb" onclick="Z('regc','Regionwise GW%','table','TB-regc')">&#10146;</button></div></div>
+            <div class="tsc" style="max-height:130px"><table><thead><tr><th>Region</th><th class="r">2024-25</th><th class="r">2025-26</th><th class="r">GW%</th></tr></thead>
+            <tbody id="TB-regc"></tbody></table></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOUR PAGE -->
+    <div class="pg" id="pg-tour">
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:10px">
+        <div class="panel"><div class="ph"><div class="ph-tit">Total Area Visits</div></div>
+          <div class="pb" style="text-align:center;padding:14px 8px">
+            <div style="font-size:28px;font-weight:800;color:#1b6ec2" id="tk-ttc">&#8212;</div>
+            <div style="font-size:10px;color:#8896b0;margin-top:3px">Visits</div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Ex Station</div></div>
+          <div class="pb" style="text-align:center;padding:14px 8px">
+            <div style="font-size:28px;font-weight:800;color:#107c10" id="tk-ex">&#8212;</div>
+            <div style="font-size:10px;color:#8896b0;margin-top:3px">Tour Count</div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Out-Station</div></div>
+          <div class="pb" style="text-align:center;padding:14px 8px">
+            <div style="font-size:28px;font-weight:800;color:#d83b01" id="tk-out">&#8212;</div>
+            <div style="font-size:10px;color:#8896b0;margin-top:3px">Tour Count</div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Unique Areas</div></div>
+          <div class="pb" style="text-align:center;padding:14px 8px">
+            <div style="font-size:28px;font-weight:800;color:#8764b8" id="tk-ac">&#8212;</div>
+            <div style="font-size:10px;color:#8896b0;margin-top:3px">Areas Visited</div></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Monthwise Tour</div><div class="ph-r"><button class="zb" onclick="Z('tmth','Monthwise Tour','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-200"><canvas id="C-tmth"></canvas></div></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Tour Contribution</div><div class="ph-r"><button class="zb" onclick="Z('tcat','Tour Contribution','chart')">&#10146;</button></div></div>
+          <div class="pb"><div class="ch ch-200"><canvas id="C-tcat"></canvas></div></div></div>
+      </div>
+      <div class="g2">
+        <div class="panel"><div class="ph"><div class="ph-tit">Monthwise Tour Details</div><div class="ph-r"><button class="zb" onclick="Z('tmtht','Monthwise Tour Table','table','TB-tmth')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:260px"><table><thead>
+            <tr><th>Month</th><th class="r">Ex Station</th><th class="r">Out-Station</th><th class="r">Tour Count</th><th class="r">%</th></tr>
+          </thead><tbody id="TB-tmth"></tbody></table></div></div>
+        <div class="panel"><div class="ph"><div class="ph-tit">Areawise Tour Count</div><div class="ph-r"><button class="zb" onclick="Z('tarea','Areawise Tour Count','table','TB-tarea')">&#10146;</button></div></div>
+          <div class="tsc" style="max-height:260px"><table><thead id="TH-tarea"></thead><tbody id="TB-tarea"></tbody></table></div></div>
+      </div>
+      <div class="panel" style="margin-bottom:10px"><div class="ph"><div class="ph-tit">Sales Personwise Tour</div><div class="ph-r"><button class="zb" onclick="Z('tsp','Sales Personwise Tour','table','TB-tsp')">&#10146;</button></div></div>
+        <div class="tsc"><table><thead>
+          <tr><th>Sales Commandos</th><th class="r">Ex Station</th><th class="r">Out-Station</th><th class="r">Total Visits</th><th class="r">Unique Areas</th><th class="r">%</th></tr>
+        </thead><tbody id="TB-tsp"></tbody></table></div></div>
+    </div>
+    <!-- ENQUIRY PAGE -->
+    <div class="pg" id="pg-enq">
+      <div class="panel"><div class="ph"><div class="ph-tit">Summary</div><div class="ph-r"><span class="ph-badge" id="B-enq"></span><button class="zb" onclick="Z('enqs','Enquiry Summary','table','TB-enq')">&#10146;</button></div></div>
+        <div class="tsc" style="max-height:600px"><table><thead id="TH-enq"></thead><tbody id="TB-enq"></tbody></table></div></div>
+      <div class="panel" style="margin-top:10px"><div class="ph"><div class="ph-tit">Enquiry Details</div><div class="ph-r"><button class="zb" onclick="Z('enqd','Enquiry Details','table','TB-enqd')">&#10146;</button></div></div>
+        <div class="tsc" style="max-height:500px"><table>
+          <thead><tr><th>#</th><th>Month</th><th>Lead From</th><th>State</th><th>Area</th><th>Contact Person</th><th>Pass To</th><th class="r">Amount</th><th>Generated</th></tr></thead>
+          <tbody id="TB-enqd"></tbody>
+        </table></div></div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ZOOM MODAL -->
+<div class="mbg" id="modal" onclick="if(event.target===this)MZ()">
+  <div class="mbox">
+    <div class="mhd"><div class="mhd-t" id="m-t"></div><button class="mhd-x" onclick="MZ()">&#10005;</button></div>
+    <div class="mbd" id="m-bd"></div>
+  </div>
+</div>
+
+<script>
+const DB={"sp":["Harmeet Singh","Jagjeet Singh","Mistry Mohd Reyan Dar","New Joinee","Nisar Ahmad Itoo"],"r":["Jammu","Srinagar"],"b":["Archer","Eura Max","Euro"],"c":["Premium","Premium Plus","Standard"],"e":["Active","Resigned"],"pa":["Ahangher Aluminum Works - Kulgam","Atelier - Srinagar","Bungus Valley Traders - Kupwara","H K Solutions - Jammu","Khajuria Steels Trading - Udhampur","Khurshid Combines - Srinagar","Loona Welding Works - Kathua","S K Steels - Srinagar","S V Traders - Jammu","Star Traders - Poonch","Twin Decor - Nayagarh"],"co":["AR 1101","AR 1102","AR 1107","AR 1108","AR 1109","AR 1110","AR 1111","AR 1112","AR 1114","AR 1115","AR 1116","AR 1121","AR 1123","AR 1126","AR 1128","AR 1130","AR 1133","AR 1134","AR 1136","AR 1137","AR 1152","AR 1152A","AR 1208","AR 1209","AR 1210","AR 1251","AR 1252","AR 1253","AR 1303","AR 1304","AR 1340","AR 1341","AR 1351","AR 1359","AR 1362","AR 1372","AR 1378","AR 1379","AR 1381","AR 1384","AR 1387","AR 1390","AR 1391","AR 1392","AR 1393","AR 1501","AR 1603","AR 1604","AR 1907","AR 1908","AR 1911","AR 1914","ER 1004","ER 1005","ER 101","ER 102","ER 1022","ER 1024","ER 103","ER 104","ER 105","ER 1050","ER 1051","ER 106","ER 107","ER 1070","ER 1071","ER 108","ER 109","ER 110","ER 111","ER 112","ER 112A","ER 113","ER 114","ER 115","ER 116","ER 117","ER 118","ER 119","ER 120","ER 122","ER 123","ER 126","ER 127","ER 128","ER 130","ER 133","ER 134","ER 137","ER 138","ER 139","ER 140","ER 142","ER 145","ER 146","ER 152","ER 154","ER 203","ER 2039","ER 2048","ER 209","ER 254","ER 255","ER 256","ER 257","ER 258","ER 302","ER 303","ER 304","ER 341","ER 351","ER 351A","ER 359","ER 362","ER 363","ER 372","ER 378","ER 379","ER 381","ER 384","ER 385","ER 387","ER 390","ER 391","ER 392","ER 393","ER 501","ER 603","ER 831","ER 907","ER 908","ER 911","ER 912","ER 913","ER 914","ERX 2030","ERX 2048"],"gr":["3ABRB","3AGL","3AHGL","3AHRB","3AMQ","3AMR","3AMRB","3ARB","3ASTRB","3AWBS","3AWRB","3BRB","3CRB","3DM","3GL","3HDM","3HGL","3HRB","3MQ","3MR","3MRB","3MTDM","3PRB","3RB","3SDRB","3SL","3STRB","3TRB","3TRRB","3WABS","3WRB","4ABS","4ATI","4AWBS","4BS","4CTI","4MTDM","4PL","4PLFRP","4PLP","4STTI","4TI","4WBS","4WTI","6AMRB","6ARB","6ARBHP","6ARBHPB","6ASTRB","6MRBBS","6MTDM","6RB","6RBBS","6RBHP","6RBHPB","6STRB"],"sg":[[0,0,0,2,2,4,1,0,7,74,23,65584.59,89.3,3500000.0,72746.46],[0,0,0,2,2,4,1,0,7,131,23,32792.29,44.65,0,0],[0,0,0,2,2,4,1,0,7,70,23,32792.29,44.65,0,0],[0,0,0,2,2,4,1,0,7,132,17,49188.44,66.975,0,0],[0,0,0,2,2,4,1,0,0,111,42,61518.77,178.6,0,0],[0,0,0,2,2,4,1,0,0,116,42,46139.07,133.95,0,0],[0,0,0,2,2,4,1,0,0,70,34,32803.78,117.215,0,0],[0,0,0,2,2,4,1,0,0,70,34,12498.54,44.66,0,0],[0,0,0,2,2,4,1,0,0,54,23,50520.72,66.975,0,0],[0,0,0,2,2,4,1,0,0,55,23,33680.48,44.65,0,0],[0,0,0,2,2,4,1,0,0,68,23,33680.48,44.65,0,0],[0,0,0,2,2,4,1,0,0,107,23,50520.72,66.975,0,0],[0,0,0,2,2,4,1,0,0,108,23,67360.96,89.3,0,0],[0,0,0,2,2,4,1,0,0,89,23,16840.24,22.325,0,0],[0,0,0,2,0,4,1,0,0,116,30,48748.06,44.65,0,0],[0,0,0,2,2,4,1,0,0,134,15,26368.27,31.255,0,0],[0,0,0,2,2,4,1,0,0,135,17,52514.96,66.975,0,0],[0,0,0,0,2,4,1,0,0,49,7,55838.69,89.3,0,0],[0,0,0,0,2,4,1,0,0,3,7,27919.34,44.65,0,0],[0,0,0,0,2,4,1,0,0,9,7,69798.36,111.625,0,0],[0,0,0,0,2,4,1,0,0,19,7,16751.6,26.79,0,0],[0,0,0,0,2,4,1,0,0,50,3,55838.69,89.3,0,0],[0,0,0,0,0,4,1,0,0,32,47,20683.3,14.885,0,0],[0,0,0,2,2,4,1,0,0,83,23,98382.25,133.95,0,0],[0,0,0,2,2,4,1,0,0,75,23,81985.21,111.625,0,0],[0,0,0,2,2,4,1,0,0,131,23,81985.21,111.625,0,0],[0,0,0,2,2,4,1,0,0,132,17,163970.42,223.25,0,0],[0,0,0,2,2,4,1,0,0,54,34,46862.55,167.45,0,0],[0,0,0,2,2,4,1,0,0,54,34,24991.49,89.3,0,0],[0,0,0,2,2,4,1,0,0,83,34,28117.53,100.47,0,0],[0,0,0,0,2,1,0,1,8,19,1,19204.64,37.21,3000000.0,49850.0],[0,0,0,0,2,1,0,1,8,13,18,36339.46,89.3,0,0],[0,0,0,0,2,1,0,1,8,2,1,11522.26,22.325,0,0],[0,0,0,0,2,1,0,1,8,3,1,11522.26,22.325,0,0],[0,0,0,0,0,1,0,1,8,32,10,19942.39,22.325,0,0],[0,0,0,0,0,1,0,1,8,46,5,22158.21,22.325,0,0],[0,0,0,0,0,1,0,1,8,44,46,16884.55,13.395,0,0],[0,0,0,0,2,4,1,0,5,7,32,53059.63,71.44,0,0],[0,0,0,0,2,4,1,0,5,7,32,27636.46,37.21,0,0],[0,0,0,0,2,4,1,0,5,7,7,75696.48,111.625,0,0],[0,0,0,0,2,4,1,0,5,6,7,69640.76,102.695,0,0],[0,0,0,0,2,4,1,0,5,6,7,6055.72,8.93,0,0],[0,0,0,2,2,4,1,0,5,0,0,-6763.0,0.0,0,0],[0,0,0,2,2,4,1,0,5,0,0,-6858.0,0.0,0,0],[0,0,0,2,2,4,1,0,5,0,0,-10798.0,0.0,0,0],[0,0,0,2,2,4,1,0,4,83,14,53179.7,89.3,0,0],[0,0,0,2,2,4,1,0,4,132,16,26589.85,44.65,0,0],[0,0,0,0,0,4,1,0,4,32,10,39884.78,44.65,0,0],[0,0,0,0,0,4,1,0,4,39,10,39884.78,44.65,0,0],[0,0,0,2,2,4,1,0,0,68,23,65588.17,89.3,0,0],[0,0,0,2,2,4,1,0,0,131,23,65588.17,89.3,0,0],[0,0,0,0,2,4,1,0,0,4,7,54065.79,89.3,0,0],[0,0,0,0,2,4,1,0,0,13,7,54065.79,89.3,0,0],[0,0,0,0,2,4,1,0,0,49,7,54065.79,89.3,0,0],[0,0,0,2,2,4,1,0,0,132,17,50520.72,66.975,0,0],[0,0,0,2,2,4,1,0,0,74,23,33680.48,44.65,0,0],[0,0,0,2,2,4,1,0,0,91,23,16840.24,22.325,0,0],[0,0,0,2,2,4,1,0,0,107,23,10104.14,13.395,0,0],[0,0,0,0,0,4,1,0,0,46,5,26589.85,26.79,0,0],[0,0,0,0,2,4,1,0,0,9,7,27919.34,44.65,0,0],[0,0,0,0,2,4,1,0,0,0,7,19543.54,31.255,0,0],[0,0,0,0,2,4,1,0,0,28,7,27919.34,44.65,0,0],[0,0,0,0,0,4,1,0,0,35,10,59827.17,66.975,0,0],[0,0,0,0,0,4,1,0,0,40,10,63815.64,71.44,0,0],[0,0,0,0,2,4,1,0,0,50,3,27919.34,44.65,0,0],[0,0,0,2,2,4,1,0,0,132,17,51170.72,66.975,0,0],[0,0,1,2,0,4,1,0,3,56,12,73053.11,89.3,3500000.0,74117.46],[0,0,1,0,2,4,1,0,8,0,18,-10370.14,-26.79,0,0],[0,0,1,0,2,4,1,0,8,13,18,33498.7,75.905,0,0],[0,0,1,0,2,4,1,0,8,13,18,65026.88,147.345,0,0],[0,0,1,0,2,4,1,0,8,8,1,4165.49,7.442,0,0],[0,0,1,0,2,4,1,0,8,51,2,24991.85,44.65,0,0],[0,0,1,0,2,4,1,0,8,48,2,24991.85,44.65,0,0],[0,0,1,0,2,4,1,0,8,16,1,24991.85,44.65,0,0],[0,0,1,0,2,4,1,0,8,2,1,16661.98,29.768,0,0],[0,0,1,2,0,4,1,0,3,56,12,56881.67,66.975,0,0],[0,0,1,0,2,4,1,0,4,7,32,21404.83,31.255,0,0],[0,0,1,0,2,4,1,0,4,49,32,64214.49,93.765,0,0],[0,0,1,0,2,4,1,0,4,49,32,18349.05,26.793,0,0],[0,0,1,0,0,4,1,0,4,40,10,79769.56,89.3,0,0],[0,0,1,2,2,4,1,0,4,71,14,53179.7,89.3,0,0],[0,0,1,2,2,4,1,0,4,86,14,7976.95,13.395,0,0],[0,0,1,2,2,4,1,0,4,86,14,45202.75,75.905,0,0],[0,0,1,2,2,4,1,0,4,96,14,26589.85,44.65,0,0],[0,0,1,0,0,4,1,0,0,35,10,119654.34,133.95,0,0],[0,0,1,2,2,4,1,0,0,67,23,50520.72,66.975,0,0],[0,0,1,0,0,4,1,0,5,40,47,102370.48,66.975,0,0],[0,0,1,0,0,4,1,0,5,40,46,91556.7,66.975,0,0],[0,0,1,0,2,4,1,0,5,7,7,60557.18,89.3,0,0],[0,0,1,2,0,4,1,0,0,119,30,52429.3,63.257,0,0],[0,0,1,2,0,4,1,0,0,119,30,92522.29,111.63,0,0],[0,0,1,2,0,4,1,0,0,120,30,237093.73,223.25,0,0],[0,0,1,2,2,4,1,0,0,132,17,64702.31,89.3,0,0],[0,0,1,2,2,4,1,0,7,54,41,47867.77,59.54,0,0],[0,0,1,2,0,4,1,0,7,120,54,23342.8,14.885,0,0],[0,0,1,2,0,4,1,0,7,126,53,21097.99,14.885,0,0],[0,0,1,0,2,4,1,0,7,0,32,39594.1,59.54,0,0],[0,0,1,2,2,4,1,0,7,93,23,32794.08,44.65,0,0],[0,0,1,2,2,4,1,0,7,71,23,32794.08,44.65,0,0],[0,0,1,0,2,4,1,0,10,6,1,3135.67,5.954,0,0],[0,0,1,2,2,4,1,0,4,96,14,66474.58,111.625,0,0],[0,0,1,2,2,4,1,0,4,71,14,39884.75,66.975,0,0],[0,0,1,2,2,4,1,0,4,132,16,53179.66,89.3,0,0],[0,0,1,0,0,4,1,0,4,22,6,8242.85,8.93,0,0],[0,0,1,2,2,4,1,0,0,75,23,42629.99,58.045,0,0],[0,0,1,2,2,4,1,0,0,75,23,81980.74,111.625,0,0],[0,0,1,2,2,4,1,0,0,75,23,39350.76,53.58,0,0],[0,0,1,2,2,4,1,0,0,132,17,163961.49,223.25,0,0],[0,0,1,2,2,4,1,0,0,70,23,98376.89,133.95,0,0],[0,0,1,2,2,4,1,0,0,131,23,32792.3,44.65,0,0],[0,0,1,2,2,4,1,0,0,131,23,65584.59,89.3,0,0],[0,0,1,2,2,4,1,0,0,83,23,65584.59,89.3,0,0],[0,0,1,2,2,4,1,0,0,55,23,50520.71,66.975,0,0],[0,0,1,2,2,4,1,0,0,67,23,50520.71,66.975,0,0],[0,0,1,2,2,4,1,0,0,74,23,33680.47,44.65,0,0],[0,0,1,2,0,4,1,0,0,120,30,48748.02,44.65,0,0],[0,0,1,2,0,4,1,0,0,120,30,24374.01,22.325,0,0],[0,0,1,2,2,4,1,0,0,134,15,37668.92,44.65,0,0],[0,0,1,2,2,4,1,0,0,68,23,33680.47,44.65,0,0],[0,0,1,2,2,4,1,0,0,54,34,64883.14,223.25,0,0],[0,0,1,2,2,4,1,0,0,54,34,17519.75,60.282,0,0],[0,0,1,2,2,4,1,0,0,70,34,19469.3,66.99,0,0],[0,0,1,2,2,4,1,0,0,116,42,43255.13,133.95,0,0],[0,0,1,2,2,4,1,0,0,111,42,43255.13,133.95,0,0],[0,0,1,2,2,4,1,0,0,111,42,6729.33,20.839,0,0],[0,0,1,2,2,4,1,0,0,111,42,22110.65,68.471,0,0],[0,0,1,2,0,4,1,0,3,56,35,4300.38,4.465,0,0],[0,0,1,2,2,4,1,0,3,74,23,7690.13,8.93,0,0],[0,0,2,2,2,4,1,0,0,54,34,-5839.91,-20.094,3500000.0,74490.46],[0,0,2,2,2,4,1,0,7,74,23,49191.12,66.975,0,0],[0,0,2,2,2,4,1,0,7,54,23,49191.12,66.975,0,0],[0,0,2,2,2,4,1,0,7,83,23,32794.08,44.65,0,0],[0,0,2,2,2,4,1,0,7,87,23,32794.08,44.65,0,0],[0,0,2,0,2,4,1,0,7,7,7,27032.89,44.65,0,0],[0,0,2,2,2,4,1,0,5,0,0,-11465.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,83,23,98382.25,133.95,0,0],[0,0,2,2,2,4,1,0,0,132,17,163970.42,223.25,0,0],[0,0,2,2,2,4,1,0,0,75,23,163970.42,223.25,0,0],[0,0,2,0,2,4,1,0,0,13,7,13516.45,22.325,0,0],[0,0,2,0,2,4,1,0,0,13,7,13516.45,22.325,0,0],[0,0,2,0,2,4,1,0,0,13,7,27032.9,44.65,0,0],[0,0,2,0,2,4,1,0,0,50,3,81098.68,133.95,0,0],[0,0,2,2,0,4,1,0,0,116,30,95723.34,89.3,0,0],[0,0,2,2,2,4,1,0,0,60,23,10104.14,13.395,0,0],[0,0,2,2,2,4,1,0,0,60,23,3368.05,4.465,0,0],[0,0,2,2,2,4,1,0,0,60,23,10104.14,13.395,0,0],[0,0,2,2,2,4,1,0,0,69,23,33680.48,44.65,0,0],[0,0,2,2,2,4,1,0,0,81,23,20208.28,26.79,0,0],[0,0,2,2,2,4,1,0,0,85,23,33680.48,44.65,0,0],[0,0,2,2,2,4,1,0,0,135,17,35009.97,44.65,0,0],[0,0,2,0,2,4,1,0,0,3,7,19543.54,31.255,0,0],[0,0,2,0,2,4,1,0,0,49,7,27919.34,44.65,0,0],[0,0,2,2,0,4,1,0,0,101,20,24374.03,22.325,0,0],[0,0,2,2,2,4,1,0,4,108,14,26589.83,44.65,0,0],[0,0,2,2,2,4,1,0,4,96,14,79769.5,133.95,0,0],[0,0,2,2,2,4,1,0,4,75,14,13294.91,22.325,0,0],[0,0,2,2,2,4,1,0,4,85,14,26589.83,44.65,0,0],[0,0,2,2,2,4,1,0,4,67,14,13294.91,22.325,0,0],[0,0,2,2,2,4,1,0,4,64,14,79769.5,133.95,0,0],[0,0,2,2,2,4,1,0,4,74,14,39884.75,66.975,0,0],[0,0,2,2,2,4,1,0,4,71,14,106359.33,178.6,0,0],[0,0,2,2,2,4,1,0,4,132,16,79769.5,133.95,0,0],[0,0,2,0,0,4,1,0,4,35,10,59827.16,66.975,0,0],[0,0,2,0,0,4,1,0,4,36,10,39884.77,44.65,0,0],[0,0,2,0,0,4,1,0,4,41,10,13296.41,14.885,0,0],[0,0,2,0,0,4,1,0,4,41,10,45207.8,50.609,0,0],[0,0,2,0,0,4,1,0,4,22,6,41216.11,44.652,0,0],[0,0,2,2,2,4,1,0,4,87,14,5317.97,8.93,0,0],[0,0,2,2,2,4,1,0,4,54,14,29248.83,49.115,0,0],[0,0,2,2,2,4,1,0,4,89,14,26589.85,44.65,0,0],[0,0,2,0,0,4,1,0,4,32,10,39884.78,44.65,0,0],[0,0,2,0,2,1,0,1,8,13,4,56231.67,133.95,3000000.0,49164.0],[0,0,2,0,2,1,0,1,8,13,4,187438.91,446.5,0,0],[0,0,2,2,2,4,1,0,5,0,0,-7635.0,0.0,0,0],[0,0,2,2,2,4,1,0,5,0,0,-12190.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,134,15,37668.92,44.65,0,0],[0,0,2,2,2,4,1,0,0,91,23,16840.23,22.325,0,0],[0,0,2,2,2,4,1,0,0,67,23,33680.47,44.65,0,0],[0,0,2,2,2,4,1,0,0,132,17,235763.34,312.55,0,0],[0,0,2,2,2,4,1,0,0,131,23,134721.9,178.6,0,0],[0,0,2,2,2,4,1,0,0,75,23,33680.47,44.65,0,0],[0,0,2,0,0,4,1,0,4,40,10,119654.32,133.95,0,0],[0,0,2,0,0,4,1,0,4,41,10,119654.32,133.95,0,0],[0,1,3,0,2,1,0,1,8,0,18,59115.34,133.95,3000000.0,55552.0],[0,1,3,2,2,1,0,1,8,116,42,40371.19,133.95,0,0],[0,1,3,2,2,1,0,1,8,111,42,40371.19,133.95,0,0],[0,1,3,2,2,1,0,1,8,115,42,53828.25,178.6,0,0],[0,1,3,2,2,1,0,1,8,54,34,22108.0,89.3,0,0],[0,1,3,0,2,4,1,0,8,8,1,32297.32,53.58,3500000.0,132712.62],[0,1,3,0,0,4,1,0,8,42,46,17418.06,11.908,0,0],[0,1,3,0,2,4,1,0,8,6,45,9555.1,8.93,0,0],[0,1,3,2,2,1,0,1,9,85,14,2658.98,4.465,0,0],[0,1,3,2,2,1,0,1,9,85,14,23930.85,40.185,0,0],[0,1,3,2,2,1,0,1,9,96,14,7976.95,13.395,0,0],[0,1,3,2,2,1,0,1,9,74,14,5317.96,8.93,0,0],[0,1,3,2,2,1,0,1,9,79,14,13294.91,22.325,0,0],[0,1,3,2,2,1,0,1,9,90,14,13294.91,22.325,0,0],[0,1,3,0,0,4,1,0,5,40,46,64409.3,44.655,0,0],[0,1,3,0,0,4,1,0,5,40,46,96603.13,66.975,0,0],[0,1,3,0,0,4,1,0,5,40,47,48066.64,29.77,0,0],[0,1,3,0,2,4,1,0,5,3,7,46859.72,66.975,0,0],[0,1,3,0,2,4,1,0,5,20,7,31239.81,44.65,0,0],[0,1,3,0,2,4,1,0,7,0,7,38411.81,59.54,0,0],[0,1,3,0,0,4,1,0,7,39,46,11876.79,8.93,0,0],[0,1,3,0,0,4,1,0,7,39,46,11876.79,8.93,0,0],[0,1,3,2,0,4,1,0,7,122,54,49935.42,29.77,0,0],[0,1,3,2,2,4,1,0,7,71,23,10635.94,13.395,0,0],[0,1,3,2,2,4,1,0,7,71,23,42543.75,53.58,0,0],[0,1,3,0,2,4,1,0,7,8,7,14402.81,22.325,0,0],[0,1,3,2,0,4,1,0,7,120,54,24967.71,14.885,0,0],[0,1,3,0,2,4,1,0,7,3,7,14402.81,22.325,0,0],[0,1,3,0,2,4,1,0,7,15,7,28805.63,44.65,0,0],[0,1,3,0,0,4,1,0,7,39,47,22160.68,14.885,0,0],[0,1,3,0,0,4,1,0,4,41,10,127631.17,133.95,0,0],[0,1,3,2,2,4,1,0,4,54,14,14181.24,22.325,0,0],[0,1,3,2,2,4,1,0,4,96,14,85087.45,133.95,0,0],[0,1,3,2,2,4,1,0,4,86,14,28362.48,44.65,0,0],[0,1,3,2,2,4,1,0,4,75,14,14181.24,22.325,0,0],[0,1,3,0,0,4,1,0,4,35,10,42543.72,44.65,0,0],[0,1,3,0,0,4,1,0,4,32,10,21271.86,22.325,0,0],[0,1,3,0,0,4,1,0,4,38,10,8508.74,8.93,0,0],[0,1,3,0,0,4,1,0,4,25,8,13959.67,13.395,0,0],[0,1,3,0,0,4,1,0,4,26,8,13959.67,13.395,0,0],[0,1,3,0,2,4,1,0,2,50,3,57611.26,89.3,0,0],[0,1,3,2,2,4,1,0,2,132,17,283625.01,357.2,0,0],[0,1,3,0,2,4,1,0,2,4,7,115222.53,178.6,0,0],[0,1,3,0,2,4,1,0,2,9,7,57611.26,89.3,0,0],[0,1,3,2,2,4,1,0,2,75,23,283625.01,357.2,0,0],[0,1,3,2,2,4,1,0,2,68,23,24817.19,31.255,0,0],[0,1,3,2,2,4,1,0,2,68,23,53179.68,66.975,0,0],[0,1,3,2,2,4,1,0,0,81,23,33680.47,44.65,0,0],[0,1,3,2,2,4,1,0,0,83,23,67360.95,89.3,0,0],[0,1,3,2,2,4,1,0,0,132,17,175049.65,223.25,0,0],[0,1,3,2,2,4,1,0,0,135,17,35009.93,44.65,0,0],[0,1,3,2,2,4,1,0,0,75,23,168402.38,223.25,0,0],[0,1,3,2,2,4,1,0,0,131,23,67360.95,89.3,0,0],[0,1,3,2,2,4,1,0,0,85,23,50520.71,66.975,0,0],[0,1,3,2,0,4,1,0,0,125,30,63372.43,58.045,0,0],[0,1,3,2,0,4,1,0,0,125,30,63372.43,58.045,0,0],[0,1,3,2,0,4,1,0,0,125,30,65004.64,59.54,0,0],[0,1,3,0,2,4,1,0,0,49,7,55838.66,89.3,0,0],[0,1,3,0,2,4,1,0,0,19,7,27919.33,44.65,0,0],[0,1,3,0,2,4,1,0,0,14,7,27919.33,44.65,0,0],[0,1,3,0,2,4,1,0,0,3,7,13959.66,22.325,0,0],[0,1,3,0,0,4,1,0,0,35,10,39884.77,44.65,0,0],[0,1,3,0,2,4,1,0,0,50,3,55838.66,89.3,0,0],[0,1,3,2,2,4,1,0,4,71,14,8508.75,13.395,0,0],[0,1,3,2,2,4,1,0,4,71,14,39707.48,62.51,0,0],[0,1,3,2,2,4,1,0,4,71,14,2836.25,4.465,0,0],[0,1,3,2,2,4,1,0,4,64,14,42543.72,66.975,0,0],[0,1,3,2,2,4,1,0,4,54,14,28362.48,44.65,0,0],[0,1,3,2,2,4,1,0,4,74,14,42543.72,66.975,0,0],[0,1,3,2,0,4,1,0,4,114,54,29248.82,13.395,0,0],[0,1,3,2,2,1,0,1,9,83,14,34554.98,53.58,0,0],[0,1,3,2,2,1,0,1,9,90,14,8638.74,13.395,0,0],[0,1,3,0,2,1,0,1,8,15,7,58611.87,80.37,0,0],[0,1,3,2,2,4,1,0,0,132,17,168402.38,223.25,0,0],[0,1,3,2,0,4,1,0,0,125,30,65004.64,59.54,0,0],[0,1,4,2,2,4,1,0,0,109,23,34389.51,44.65,3500000.0,81875.62],[0,1,4,2,2,4,1,0,0,54,23,51584.27,66.975,0,0],[0,1,4,2,2,4,1,0,0,68,23,3438.95,4.465,0,0],[0,1,4,2,2,4,1,0,0,68,23,10316.85,13.395,0,0],[0,1,4,2,2,4,1,0,0,83,23,34389.51,44.65,0,0],[0,1,4,2,2,4,1,0,0,131,23,68779.03,89.3,0,0],[0,1,4,2,2,4,1,0,0,69,23,34389.51,44.65,0,0],[0,1,4,0,2,4,1,0,0,49,7,139707.39,223.25,0,0],[0,1,4,0,2,4,1,0,0,0,7,41912.21,66.975,0,0],[0,1,4,0,2,4,1,0,0,13,7,55882.95,89.3,0,0],[0,1,4,0,0,4,1,0,0,35,10,202038.57,223.25,0,0],[0,1,4,0,0,4,1,0,4,40,10,123802.34,133.95,0,0],[0,1,4,2,2,4,1,0,4,86,14,41267.44,66.975,0,0],[0,1,4,2,2,4,1,0,4,71,14,41267.44,66.975,0,0],[0,1,4,2,2,4,1,0,4,0,0,-6514.0,0.0,0,0],[0,1,4,0,2,1,0,1,8,8,7,48301.7,66.975,3000000.0,35280.0],[0,1,4,0,2,1,0,1,8,7,7,3220.11,4.465,0,0],[0,1,4,2,2,1,0,1,8,69,14,27683.44,40.185,0,0],[0,1,4,2,2,1,0,1,8,69,14,2563.39,3.721,0,0],[0,1,4,2,2,1,0,1,8,69,14,24610.26,35.724,0,0],[0,1,4,0,2,1,0,1,8,15,7,19920.68,26.79,0,0],[0,1,4,2,2,4,1,0,4,89,14,27511.63,44.65,0,0],[0,1,4,2,2,4,1,0,4,96,14,55023.27,89.3,0,0],[0,1,4,2,2,4,1,0,4,74,14,55023.27,89.3,0,0],[0,1,4,2,2,4,1,0,4,67,14,55023.27,89.3,0,0],[0,1,4,2,2,4,1,0,4,135,16,27511.63,44.65,0,0],[0,1,4,2,2,4,1,0,4,68,14,8253.49,13.395,0,0],[0,1,4,2,2,4,1,0,5,0,0,-8615.0,0.0,0,0],[0,1,4,2,2,4,1,0,5,0,0,-13756.0,0.0,0,0],[0,1,4,0,0,4,1,0,8,40,10,138415.89,133.95,0,0],[0,1,4,0,2,4,1,0,8,5,7,64402.26,89.3,0,0],[0,1,4,0,2,4,1,0,8,7,7,16100.56,22.325,0,0],[0,1,4,0,2,4,1,0,8,6,45,4661.94,4.465,0,0],[0,1,4,0,0,4,1,0,8,38,10,16022.21,29.77,0,0],[0,1,4,0,2,4,1,0,8,5,7,6408.88,14.885,0,0],[0,1,4,2,2,4,1,0,8,64,23,8972.43,20.839,0,0],[0,1,4,2,2,1,0,1,9,96,14,11172.44,17.86,0,0],[0,1,4,2,0,1,0,1,9,103,26,32207.05,26.79,0,0],[0,1,4,2,2,4,1,0,0,68,23,-3438.95,-4.465,0,0],[0,1,4,2,2,4,1,0,0,75,23,105746.82,133.95,0,0],[0,1,4,2,2,4,1,0,0,132,17,176246.27,223.25,0,0],[0,1,4,0,2,4,1,0,0,11,7,43201.82,66.975,0,0],[0,1,4,0,2,4,1,0,0,50,3,57602.42,89.3,0,0],[0,1,4,0,2,4,1,0,0,9,7,14400.6,22.325,0,0],[0,1,4,0,0,4,1,0,0,40,10,28887.21,31.255,0,0],[0,1,4,0,2,4,1,0,8,0,32,24895.86,31.255,0,0],[0,1,4,0,2,4,1,0,8,0,32,35565.51,44.65,0,0],[0,1,4,0,2,4,1,0,8,0,32,117366.18,147.345,0,0],[0,1,4,2,2,4,1,0,7,74,23,52873.92,66.975,0,0],[0,1,4,2,0,4,1,0,7,116,54,49010.55,29.77,0,0],[0,1,4,2,2,4,1,0,7,54,41,51016.84,59.54,0,0],[0,1,4,2,0,4,1,0,7,116,53,44424.78,29.77,0,0],[0,1,4,0,2,4,1,0,7,7,7,28801.24,44.65,0,0],[0,1,4,0,0,4,1,0,7,39,47,8712.99,5.954,0,0],[0,1,4,0,0,4,1,0,7,39,47,26138.96,17.862,0,0],[0,1,5,2,0,4,1,0,0,122,30,59980.67,53.58,3500000.0,128009.62],[0,1,5,2,0,4,1,0,0,122,30,539825.99,482.22,0,0],[0,1,5,2,2,4,1,0,0,83,23,69208.39,89.3,0,0],[0,1,5,0,2,4,1,0,8,15,7,80502.83,111.625,0,0],[0,1,5,0,2,4,1,0,8,13,7,48301.7,66.975,0,0],[0,1,5,0,2,4,1,0,8,0,18,14802.99,31.255,0,0],[0,1,5,0,2,4,1,0,8,8,7,32201.13,44.65,0,0],[0,1,5,2,2,4,1,0,4,96,14,27511.63,44.65,0,0],[0,1,5,2,2,4,1,0,4,71,14,55023.26,89.3,0,0],[0,1,5,2,2,4,1,0,4,86,14,55023.26,89.3,0,0],[0,1,5,2,2,4,1,0,4,75,14,13755.81,22.325,0,0],[0,1,5,2,2,4,1,0,4,67,14,13755.81,22.325,0,0],[0,1,5,0,0,4,1,0,4,32,10,41267.44,44.65,0,0],[0,1,5,2,2,4,1,0,0,54,23,35249.25,44.65,0,0],[0,1,5,2,2,4,1,0,0,81,23,52873.88,66.975,0,0],[0,1,5,2,2,4,1,0,0,83,23,70498.51,89.3,0,0],[0,1,5,2,2,4,1,0,0,109,23,52873.88,66.975,0,0],[0,1,5,0,2,4,1,0,0,9,7,57602.42,89.3,0,0],[0,1,5,2,2,4,1,0,0,75,23,105747.76,133.95,0,0],[0,1,5,0,0,4,1,0,0,35,46,43564.94,29.77,0,0],[0,1,5,2,2,3,0,0,8,0,0,-13414.43,0.0,3000000.0,9996.0],[0,1,5,2,2,4,1,0,8,0,0,-5188.57,0.0,0,0],[0,1,5,2,0,4,1,0,0,125,30,40579.7,35.72,0,0],[0,1,5,2,0,4,1,0,0,125,30,25362.32,22.325,0,0],[0,1,5,2,2,4,1,0,0,54,23,52874.08,66.975,0,0],[0,1,5,0,2,4,1,0,0,19,7,28801.21,44.65,0,0],[0,1,5,0,2,4,1,0,0,48,3,28801.21,44.65,0,0],[0,1,5,2,2,4,1,0,0,55,23,17624.62,22.325,0,0],[0,1,5,2,2,4,1,0,0,60,23,52873.88,66.975,0,0],[0,1,5,2,2,4,1,0,0,67,23,17624.62,22.325,0,0],[0,1,5,2,2,4,1,0,0,69,23,35249.25,44.65,0,0],[0,1,5,2,2,4,1,0,0,81,23,35249.25,44.65,0,0],[0,1,5,2,2,4,1,0,0,85,23,17624.62,22.325,0,0],[0,1,5,2,2,4,1,0,0,91,23,21149.55,26.79,0,0],[0,1,5,2,2,4,1,0,0,107,23,17624.62,22.325,0,0],[0,1,5,2,2,4,1,0,0,109,23,14099.7,17.86,0,0],[0,1,5,2,0,4,1,0,0,125,30,50724.54,44.65,0,0],[0,1,5,2,2,4,1,0,0,130,17,54808.32,66.975,0,0],[0,1,5,2,2,4,1,0,0,134,15,19773.96,22.325,0,0],[0,1,5,2,2,4,1,0,0,135,17,54808.32,66.975,0,0],[0,1,5,2,2,4,1,0,0,83,23,171938.22,223.25,0,0],[0,1,5,2,2,4,1,0,0,131,23,24071.35,31.255,0,0],[0,1,5,2,2,4,1,0,0,131,23,79091.58,102.695,0,0],[0,1,5,2,2,4,1,0,0,132,17,171938.22,223.25,0,0],[0,1,5,0,2,4,1,0,0,13,7,44600.7,71.44,0,0],[0,1,5,0,2,4,1,0,0,49,7,83626.32,133.95,0,0],[0,1,5,0,2,4,1,0,0,50,3,111501.76,178.6,0,0],[0,1,5,0,2,4,1,0,7,0,7,28801.21,44.65,0,0],[0,1,5,2,0,4,1,0,7,122,53,44424.78,29.77,0,0],[0,1,5,2,0,4,1,0,7,124,53,44424.78,29.77,0,0],[0,1,5,2,0,4,1,0,7,122,54,73515.83,44.655,0,0],[0,1,5,2,0,4,1,0,7,124,54,49010.55,29.77,0,0],[0,1,5,2,0,4,1,0,7,116,53,44424.78,29.77,0,0],[0,1,5,0,0,4,1,0,7,43,47,65340.09,44.65,0,0],[0,1,5,0,0,4,1,0,7,27,8,67704.35,66.975,0,0],[0,1,5,0,0,4,1,0,7,22,6,116064.68,120.555,0,0],[0,1,5,2,2,4,1,0,7,108,23,35249.25,44.65,0,0],[0,1,5,0,0,4,1,0,7,22,6,35824.03,37.21,0,0],[0,1,5,2,2,4,1,0,8,70,23,15764.12,17.86,0,0],[0,1,5,2,2,4,1,0,8,93,23,82761.67,93.765,0,0],[0,1,5,2,0,4,1,0,8,122,30,11342.43,8.93,0,0],[0,1,5,0,2,4,1,0,8,13,18,50753.11,107.16,0,0],[0,1,5,0,2,4,1,0,8,8,7,32201.13,44.65,0,0],[0,1,5,0,2,4,1,0,8,8,7,2146.98,2.977,0,0],[0,1,5,0,2,4,1,0,8,8,1,26914.12,44.65,0,0],[0,1,5,2,0,4,1,0,0,127,11,3588.95,5.954,0,0],[0,1,5,2,0,4,1,0,0,127,11,40372.99,66.978,0,0],[0,1,5,2,2,4,1,0,0,69,23,49743.4,102.695,0,0],[0,1,5,2,2,4,1,0,0,83,23,2162.76,4.465,0,0],[0,1,5,2,2,4,1,0,0,83,23,2162.76,4.465,0,0],[0,1,5,2,2,4,1,0,0,83,23,2162.76,4.465,0,0],[0,1,5,2,2,4,1,0,0,83,23,4325.51,8.93,0,0],[0,1,5,2,2,4,1,0,0,83,23,4325.51,8.93,0,0],[0,1,5,2,2,4,1,0,0,83,23,1802.38,3.721,0,0],[0,1,5,2,2,4,1,0,0,83,23,3604.76,7.442,0,0],[0,1,5,2,2,4,1,0,0,83,23,21628.54,44.652,0,0],[0,1,5,2,2,4,1,0,0,83,23,3604.76,7.442,0,0],[0,1,5,2,2,4,1,0,0,83,23,10814.27,22.326,0,0],[0,1,5,2,2,4,1,0,0,83,23,10814.27,22.326,0,0],[0,1,5,2,2,4,1,0,0,78,23,28115.83,58.045,0,0],[0,1,5,2,2,4,1,0,0,84,23,6488.27,13.395,0,0],[0,1,5,2,2,4,1,0,0,84,23,2162.76,4.465,0,0],[0,1,5,2,2,4,1,0,0,79,23,19826.15,40.931,0,0],[0,1,5,2,0,4,1,0,0,128,19,2916.03,2.977,0,0],[0,1,5,2,0,4,1,0,0,128,19,2916.03,2.977,0,0],[0,1,5,2,0,4,1,0,0,128,19,2916.03,2.977,0,0],[0,1,5,2,0,4,1,0,0,128,19,5832.06,5.954,0,0],[0,1,5,2,0,4,1,0,0,128,19,4373.56,4.465,0,0],[0,1,5,2,0,4,1,0,0,128,19,4373.56,4.465,0,0],[0,1,5,2,2,4,1,0,0,80,23,21627.56,44.65,0,0],[0,1,5,2,2,4,1,0,0,72,23,18023.77,37.21,0,0],[0,2,6,2,0,4,1,0,0,113,30,101448.37,89.3,3500000.0,69543.0],[0,2,6,2,2,4,1,0,0,133,15,39547.93,44.65,0,0],[0,2,6,0,2,4,1,0,0,4,7,72206.97,111.63,0,0],[0,2,6,2,2,4,1,0,0,75,23,70498.77,89.3,0,0],[0,2,6,0,2,4,1,0,0,9,7,28881.49,44.65,0,0],[0,2,6,2,0,4,1,0,0,125,30,50724.18,44.65,0,0],[0,2,6,2,2,4,1,0,0,54,23,35249.38,44.65,0,0],[0,2,6,2,2,4,1,0,0,68,23,88123.13,111.625,0,0],[0,2,6,0,2,4,1,0,7,0,32,251040.16,357.2,0,0],[0,2,6,0,2,4,1,0,7,13,32,62760.04,89.3,0,0],[0,2,6,0,2,4,1,0,7,13,32,62760.04,89.3,0,0],[0,2,6,0,0,4,1,0,5,37,47,97415.18,59.54,0,0],[0,2,6,0,2,4,1,0,5,3,7,59038.05,81.862,0,0],[0,2,6,0,2,4,1,0,5,20,7,67088.69,93.025,0,0],[0,2,6,2,2,4,1,0,8,93,23,11174.8,13.395,0,0],[0,2,6,2,2,4,1,0,10,93,23,7193.74,8.93,0,0],[0,2,6,0,2,4,1,0,7,0,32,47070.03,66.975,0,0],[0,2,6,0,2,4,1,0,7,7,32,62760.04,89.3,0,0],[0,2,6,2,0,4,1,0,7,120,54,48723.96,29.77,0,0],[0,2,6,2,0,4,1,0,7,122,54,9744.79,5.954,0,0],[0,2,6,2,0,4,1,0,7,122,54,34106.77,20.839,0,0],[0,2,6,2,0,4,1,0,7,122,54,4872.4,2.977,0,0],[0,2,6,0,2,4,1,0,7,0,32,20922.35,29.77,0,0],[0,2,6,2,2,4,1,0,9,74,14,35765.12,58.045,0,0],[0,2,6,2,2,4,1,0,9,71,14,13755.81,22.325,0,0],[0,2,6,2,0,4,1,0,9,120,30,35507.11,31.255,0,0],[0,2,6,2,2,4,1,0,9,131,51,9285.17,8.93,0,0],[0,2,6,2,2,4,1,0,4,86,14,27511.76,44.65,0,0],[0,2,6,2,2,4,1,0,4,68,14,24760.59,40.185,0,0],[0,2,6,2,2,4,1,0,4,64,14,33014.12,53.58,0,0],[0,2,6,2,2,4,1,0,4,79,14,8253.53,13.395,0,0],[0,2,6,0,0,4,1,0,4,35,10,41267.27,44.65,0,0],[0,2,6,2,2,4,1,0,0,54,23,17193.82,22.325,0,0],[0,2,6,2,2,4,1,0,0,54,23,34387.64,44.65,0,0],[0,2,6,2,2,4,1,0,0,83,23,51581.46,66.975,0,0],[0,2,6,2,2,4,1,0,0,132,17,137550.58,178.6,0,0],[0,2,6,2,2,4,1,0,0,132,17,34387.64,44.65,0,0],[0,2,6,2,2,4,1,0,0,133,15,38684.31,44.65,0,0],[0,2,6,2,2,4,1,0,0,134,15,11605.29,13.395,0,0],[0,2,6,2,2,4,1,0,0,131,23,34387.64,44.65,0,0],[0,2,6,2,2,4,1,0,0,131,23,68775.29,89.3,0,0],[0,2,6,2,2,4,1,0,0,67,23,68775.28,89.3,0,0],[0,2,6,2,2,4,1,0,0,93,23,41265.17,53.58,0,0],[0,2,6,2,2,4,1,0,0,74,23,34387.64,44.65,0,0],[0,2,6,2,2,4,1,0,0,80,23,34387.64,44.65,0,0],[0,2,6,2,0,4,1,0,0,113,30,85068.29,66.975,0,0],[0,2,6,0,2,4,1,0,0,9,7,55875.9,89.3,0,0],[0,2,6,0,0,4,1,0,0,46,5,45134.45,44.65,0,0],[0,2,6,0,2,4,1,0,0,49,7,83813.85,133.95,0,0],[0,2,6,0,2,4,1,0,0,50,3,111751.8,178.6,0,0],[0,2,6,2,2,4,1,0,0,111,42,97324.72,334.875,0,0],[0,2,6,2,2,4,1,0,0,116,42,97324.72,334.875,0,0],[0,2,7,2,2,4,1,0,4,132,16,55023.53,89.3,3500000.0,70606.0],[0,2,7,0,0,4,1,0,4,39,10,41267.27,44.65,0,0],[0,2,7,0,0,4,1,0,4,45,0,15131.36,17.86,0,0],[0,2,7,0,0,4,1,0,4,27,8,51160.13,50.609,0,0],[0,2,7,2,0,4,1,0,0,122,30,352062.57,312.55,0,0],[0,2,7,0,2,4,1,0,7,13,7,28371.05,44.65,0,0],[0,2,7,0,2,4,1,0,7,0,32,47070.03,66.975,0,0],[0,2,7,0,2,4,1,0,7,13,32,37656.02,53.58,0,0],[0,2,7,2,2,4,1,0,7,96,23,34818.96,44.65,0,0],[0,2,7,2,0,4,1,0,0,122,54,20043.5,11.908,0,0],[0,2,7,2,2,4,1,0,0,132,17,9611.55,11.908,0,0],[0,2,7,2,2,4,1,0,4,132,16,189570.95,312.55,0,0],[0,2,7,2,2,4,1,0,4,68,14,81244.69,133.95,0,0],[0,2,7,2,2,3,0,0,8,0,0,-2981.78,0.0,3000000.0,9074.0],[0,2,7,2,2,4,1,0,8,0,0,-19607.22,0.0,0,0],[0,2,7,2,2,4,1,0,5,0,0,-6707.0,0.0,0,0],[0,2,7,2,2,4,1,0,5,0,0,-16898.0,0.0,0,0],[0,2,7,0,2,4,1,0,10,48,2,12281.96,22.325,0,0],[0,2,7,2,0,4,1,0,4,103,26,26436.9,22.325,0,0],[0,2,7,2,0,4,1,0,4,116,30,8454.45,7.442,0,0],[0,2,7,2,0,4,1,0,4,116,30,21136.14,18.605,0,0],[0,2,7,0,0,4,1,0,4,39,10,41267.27,44.65,0,0],[0,2,7,2,2,4,1,0,4,96,14,41267.65,66.975,0,0],[0,2,7,2,2,4,1,0,4,64,14,41267.65,66.975,0,0],[0,2,7,2,2,4,1,0,4,74,14,2751.18,4.465,0,0],[0,2,7,2,2,4,1,0,4,74,14,24760.58,40.185,0,0],[0,2,7,0,2,4,1,0,0,13,7,85068.43,133.95,0,0],[0,2,7,0,2,4,1,0,0,16,7,17013.68,26.79,0,0],[0,2,7,0,2,4,1,0,0,16,7,28356.14,44.65,0,0],[0,2,7,0,2,4,1,0,0,16,7,11342.46,17.86,0,0],[0,2,7,0,2,4,1,0,0,50,3,85068.43,133.95,0,0],[0,2,7,0,2,4,1,0,0,0,7,28356.14,44.65,0,0],[0,2,7,0,2,4,1,0,0,4,7,28356.14,44.65,0,0],[0,2,7,2,2,4,1,0,0,132,17,138416.42,178.6,0,0],[0,2,7,2,2,4,1,0,0,91,23,34604.1,44.65,0,0],[0,2,7,0,0,4,1,0,0,35,47,32441.35,22.325,0,0],[0,2,7,0,0,4,1,0,0,40,47,32441.35,22.325,0,0],[0,2,7,0,2,3,0,0,8,13,18,85957.94,223.25,0,0],[0,2,7,2,2,3,0,0,8,93,23,10444.61,13.395,0,0],[0,2,7,0,2,3,0,0,8,28,1,23550.19,44.65,0,0],[0,2,7,0,2,3,0,0,8,7,18,17191.58,44.65,0,0],[0,2,7,0,0,3,0,0,8,40,46,46769.76,35.72,0,0],[0,2,7,0,2,3,0,0,8,28,7,28801.3,44.65,0,0],[0,2,7,2,2,4,1,0,0,89,23,17624.67,22.325,0,0],[0,2,7,2,2,4,1,0,0,83,23,105748.03,133.95,0,0],[0,2,7,2,2,4,1,0,0,131,23,70498.68,89.3,0,0],[0,2,7,2,2,4,1,0,0,132,17,70498.68,89.3,0,0],[0,2,7,0,2,4,1,0,0,13,7,57602.6,89.3,0,0],[0,2,7,0,2,4,1,0,0,49,7,57602.6,89.3,0,0],[0,2,7,0,2,4,1,0,0,50,3,28801.3,44.65,0,0],[0,2,7,2,2,4,1,0,0,91,23,35249.34,44.65,0,0],[0,2,8,2,0,4,1,0,7,124,54,48707.53,29.77,3500000.0,111366.0],[0,2,8,0,2,4,1,0,7,13,7,28370.61,44.65,0,0],[0,2,8,0,2,4,1,0,7,7,7,28370.61,44.65,0,0],[0,2,8,2,2,4,1,0,7,83,23,34815.39,44.65,0,0],[0,2,8,0,2,4,1,0,7,3,7,17022.37,26.79,0,0],[0,2,8,0,2,4,1,0,7,3,7,11348.24,17.86,0,0],[0,2,8,2,0,4,1,0,7,120,53,44137.89,29.77,0,0],[0,2,8,2,2,4,1,0,7,74,23,34815.39,44.65,0,0],[0,2,8,0,2,4,1,0,7,10,7,28370.61,44.65,0,0],[0,2,8,2,2,4,1,0,8,0,0,-10961.0,0.0,0,0],[0,2,8,2,0,4,1,0,4,116,30,12681.68,11.163,0,0],[0,2,8,0,0,4,1,0,4,35,10,103172.79,111.63,0,0],[0,2,8,2,2,4,1,0,4,96,14,41267.65,66.975,0,0],[0,2,8,2,2,4,1,0,4,71,14,27511.76,44.65,0,0],[0,2,8,2,0,4,1,0,0,116,30,25145.54,22.325,0,0],[0,2,8,2,0,4,1,0,0,122,30,25145.54,22.325,0,0],[0,2,8,2,2,4,1,0,0,54,23,17407.69,22.325,0,0],[0,2,8,2,2,4,1,0,0,60,23,6963.07,8.93,0,0],[0,2,8,2,2,4,1,0,0,79,23,69630.78,89.3,0,0],[0,2,8,2,2,4,1,0,0,81,23,17407.69,22.325,0,0],[0,2,8,2,2,4,1,0,0,132,17,104446.17,133.95,0,0],[0,2,8,2,2,4,1,0,0,135,17,34815.39,44.65,0,0],[0,2,8,2,2,4,1,0,0,134,15,19558.48,22.325,0,0],[0,2,8,2,2,4,1,0,0,67,23,34815.39,44.65,0,0],[0,2,8,0,2,4,1,0,0,4,7,28370.16,44.65,0,0],[0,2,8,0,0,4,1,0,0,40,10,40832.42,44.65,0,0],[0,2,8,0,2,4,1,0,0,51,3,28370.16,44.65,0,0],[0,2,8,0,2,4,1,0,0,16,7,2837.02,4.465,0,0],[0,2,8,0,2,4,1,0,0,16,7,25533.14,40.185,0,0],[0,2,8,0,2,4,1,0,8,7,18,7751.34,17.86,0,0],[0,2,8,2,2,4,1,0,8,84,14,7046.98,11.163,0,0],[0,2,8,0,2,4,1,0,8,6,1,6577.55,11.908,0,0],[0,2,8,0,2,4,1,0,8,19,7,2950.78,4.465,0,0],[0,2,8,2,2,4,1,0,8,84,14,2818.68,4.465,0,0],[0,2,8,0,0,4,1,0,4,35,10,82534.58,89.3,0,0],[0,2,8,0,0,4,1,0,4,40,10,82534.58,89.3,0,0],[0,2,8,2,2,4,1,0,4,96,14,55023.58,89.3,0,0],[0,2,8,0,0,4,1,0,4,42,10,16506.9,17.86,0,0],[0,2,8,2,2,0,0,0,9,96,23,35249.34,44.65,3000000.0,35653.0],[0,2,8,2,2,0,0,0,9,96,23,17625.46,22.326,0,0],[0,2,8,2,2,0,0,0,9,96,23,18801.75,23.816,0,0],[0,2,8,2,2,0,0,0,9,96,14,27512.99,44.652,0,0],[0,2,8,2,2,0,0,0,9,84,23,18801.75,23.816,0,0],[0,2,8,2,2,0,0,0,9,90,14,9170.99,14.884,0,0],[0,2,8,0,0,0,0,0,9,37,47,13068.03,8.93,0,0],[0,2,8,2,2,4,1,0,8,131,14,39974.96,66.975,0,0],[0,2,8,2,2,4,1,0,8,86,14,79949.93,133.95,0,0],[0,2,8,2,2,4,1,0,8,86,14,53299.95,89.3,0,0],[0,2,8,2,2,4,1,0,0,83,23,70498.68,89.3,0,0],[0,2,8,2,2,4,1,0,0,132,17,70498.68,89.3,0,0],[0,2,8,2,2,4,1,0,0,67,23,3524.93,4.465,0,0],[0,2,8,2,2,4,1,0,0,67,23,31724.41,40.185,0,0],[0,2,8,2,2,4,1,0,0,74,23,70498.68,89.3,0,0],[0,2,8,2,2,4,1,0,0,130,17,36538.88,44.65,0,0],[0,2,8,2,2,4,1,0,0,131,23,35249.34,44.65,0,0],[0,3,9,0,0,4,1,0,4,39,10,123801.87,133.95,3500000.0,71817.0],[0,3,9,2,2,4,1,0,4,71,14,27511.79,44.65,0,0],[0,3,9,2,2,4,1,0,4,64,14,2751.18,4.465,0,0],[0,3,9,2,2,4,1,0,4,64,14,2751.18,4.465,0,0],[0,3,9,2,2,4,1,0,4,64,14,2751.18,4.465,0,0],[0,3,9,2,2,4,1,0,4,64,14,96291.28,156.275,0,0],[0,3,9,2,2,4,1,0,4,54,14,27511.79,44.65,0,0],[0,3,9,2,2,4,1,0,0,54,23,17624.68,22.325,0,0],[0,3,9,2,2,4,1,0,0,81,23,17624.68,22.325,0,0],[0,3,9,2,2,4,1,0,0,132,17,105748.08,133.95,0,0],[0,3,9,2,0,4,1,0,0,116,30,25362.24,22.325,0,0],[0,3,9,0,2,4,1,0,0,16,7,43203.91,66.978,0,0],[0,3,9,0,2,4,1,0,0,48,3,14400.66,22.325,0,0],[0,3,9,0,0,4,1,0,0,46,5,18398.43,17.86,0,0],[0,3,9,2,2,4,1,0,4,132,16,40622.35,66.975,0,0],[0,3,9,2,2,4,1,0,4,132,16,108326.25,178.6,0,0],[0,3,9,2,2,4,1,0,4,67,14,40622.34,66.975,0,0],[0,3,9,2,2,4,1,0,4,64,14,81244.69,133.95,0,0],[0,3,9,2,2,0,0,0,8,82,25,16533.0,44.65,3000000.0,45484.0],[0,3,9,0,2,0,0,0,8,11,1,16821.44,44.65,0,0],[0,3,9,0,2,0,0,0,8,1,7,27941.52,44.65,0,0],[0,3,9,0,2,0,0,0,8,15,7,13970.76,22.325,0,0],[0,3,9,0,0,0,0,0,8,31,10,40407.35,44.65,0,0],[0,3,9,2,0,0,0,0,8,105,26,15604.1,13.395,0,0],[0,3,9,2,0,0,0,0,8,105,26,26008.0,22.326,0,0],[0,3,9,2,0,0,0,0,8,105,26,34679.66,29.77,0,0],[0,3,9,2,0,0,0,0,8,105,26,78017.83,66.975,0,0],[0,3,9,0,0,0,0,0,8,31,10,40405.12,44.65,0,0],[0,3,9,0,0,0,0,0,8,40,46,58020.57,44.65,0,0],[0,3,9,2,0,0,0,0,8,66,28,31955.5,26.79,0,0],[0,3,9,2,2,0,0,0,8,55,23,17193.82,22.325,0,0],[0,3,9,2,2,0,0,0,8,55,23,6877.53,8.93,0,0],[0,3,9,2,2,0,0,0,8,55,23,28657.65,37.21,0,0],[0,3,9,2,2,0,0,0,8,55,23,22927.66,29.77,0,0],[0,3,9,2,2,4,1,0,0,132,17,37826.41,49.115,0,0],[0,3,9,2,2,4,1,0,0,132,17,24071.35,31.255,0,0],[0,3,9,2,2,4,1,0,0,132,17,17193.82,22.325,0,0],[0,3,9,2,2,4,1,0,0,132,17,51581.47,66.975,0,0],[0,3,9,2,2,4,1,0,0,132,17,41265.17,53.58,0,0],[0,3,9,2,2,4,1,0,0,83,23,85969.11,111.625,0,0],[0,3,9,2,2,4,1,0,0,60,23,34387.64,44.65,0,0],[0,3,9,0,2,4,1,0,0,50,3,50294.74,80.37,0,0],[0,3,9,0,2,4,1,0,0,50,3,39118.13,62.51,0,0],[0,3,9,2,2,4,1,0,4,68,14,22009.43,35.72,0,0],[0,3,9,2,2,4,1,0,4,74,14,27511.79,44.65,0,0],[0,3,9,2,2,4,1,0,4,86,14,13755.89,22.325,0,0],[0,3,9,2,2,4,1,0,4,108,14,13755.89,22.325,0,0],[0,3,9,0,0,4,1,0,4,39,10,45394.02,49.115,0,0],[0,3,9,2,2,4,1,0,4,96,14,35765.33,58.045,0,0],[0,3,9,2,0,4,1,0,8,110,30,34905.27,31.255,0,0],[0,3,9,2,2,0,0,0,8,84,14,30759.38,44.65,0,0],[0,3,9,2,2,0,0,0,8,132,16,30759.38,44.65,0,0],[0,3,9,2,2,0,0,0,8,59,14,30759.38,44.65,0,0],[0,3,9,2,2,0,0,0,8,82,14,15379.69,22.325,0,0],[0,3,9,2,2,0,0,0,8,54,14,30759.38,44.65,0,0],[0,3,9,2,2,0,0,0,8,135,16,15379.69,22.325,0,0],[0,3,9,2,2,0,0,0,8,70,14,30759.38,44.65,0,0],[0,3,9,2,2,0,0,0,8,71,14,15379.69,22.325,0,0],[0,3,9,2,2,0,0,0,8,67,14,30759.38,44.65,0,0],[0,3,9,0,0,0,0,0,8,23,6,48061.26,44.65,0,0],[0,3,9,2,2,0,0,0,8,60,23,39410.32,44.65,0,0],[0,3,9,0,2,0,0,0,8,50,2,11634.46,18.605,0,0],[0,3,9,2,2,0,0,0,8,131,14,6382.13,8.93,0,0],[0,0,0,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,1,0,1,0,0,0,0.0,0.0,3000000.0,46541.0],[0,0,1,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,3,0,0,0,0,0,0.0,0.0,3000000.0,9430.0],[0,2,6,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,1,0,1,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,0,0,0,0,0,0,0.0,0.0,0,0],[0,0,0,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,1,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,0,2,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,3,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,4,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,1,5,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,6,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,7,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,2,8,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,3,9,2,2,4,1,0,0,0,0,0.0,0.0,0,0],[0,3,10,2,2,0,0,0,8,54,14,30759.38,44.65,3000000.0,43863.9],[0,3,10,2,2,0,0,0,8,83,14,61518.77,89.3,0,0],[0,3,10,2,2,0,0,0,8,89,14,61518.77,89.3,0,0],[0,3,10,2,2,0,0,0,8,86,14,61518.77,89.3,0,0],[0,3,10,2,2,0,0,0,8,74,14,46139.07,66.975,0,0],[0,3,10,2,2,0,0,0,8,70,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,71,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,68,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,93,23,11823.09,13.395,0,0],[0,3,10,2,2,0,0,0,8,111,42,60076.57,223.25,0,0],[0,3,10,2,2,0,0,0,8,115,42,72091.89,267.9,0,0],[0,3,10,2,2,0,0,0,8,116,42,36045.94,133.95,0,0],[0,3,10,2,2,0,0,0,8,83,34,75702.13,334.9,0,0],[0,3,10,0,2,0,0,0,8,0,31,40879.15,180.846,0,0],[0,3,10,2,2,0,0,0,8,64,34,15140.42,66.98,0,0],[0,3,10,2,2,4,1,0,4,86,14,26914.3,44.65,3500000.0,91914.72],[0,3,10,2,2,4,1,0,4,71,14,40371.45,66.975,0,0],[0,3,10,2,2,4,1,0,4,132,16,26914.3,44.65,0,0],[0,3,10,2,2,4,1,0,4,96,14,53828.61,89.3,0,0],[0,3,10,0,0,4,1,0,4,39,10,89832.22,98.23,0,0],[0,3,10,0,0,4,1,0,4,39,10,32666.26,35.72,0,0],[0,3,10,0,0,4,1,0,4,40,10,61249.24,66.975,0,0],[0,3,10,2,2,4,1,0,0,54,23,34387.64,44.65,0,0],[0,3,10,2,2,4,1,0,0,55,23,27510.11,35.72,0,0],[0,3,10,2,2,4,1,0,0,79,23,17193.82,22.325,0,0],[0,3,10,2,2,4,1,0,0,131,23,68775.28,89.3,0,0],[0,3,10,2,2,4,1,0,0,135,17,34387.64,44.65,0,0],[0,3,10,2,2,4,1,0,0,132,17,103162.93,133.95,0,0],[0,3,10,0,2,4,1,0,0,4,7,3220.11,4.465,0,0],[0,3,10,0,2,4,1,0,0,4,7,32201.13,44.65,0,0],[0,3,10,0,2,4,1,0,0,19,7,16100.56,22.325,0,0],[0,3,10,0,2,4,1,0,0,48,3,27875.53,44.65,0,0],[0,3,10,0,2,4,1,0,0,50,3,111502.12,178.6,0,0],[0,3,10,0,2,4,1,0,0,51,3,41813.29,66.975,0,0],[0,3,10,2,2,0,0,0,8,86,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,135,16,76898.46,111.625,0,0],[0,3,10,2,2,0,0,0,8,132,16,61518.77,89.3,0,0],[0,3,10,2,2,0,0,0,8,83,14,30759.38,44.65,0,0],[0,3,10,2,2,4,1,0,4,74,14,79301.07,133.95,0,0],[0,3,10,2,2,4,1,0,4,88,14,26434.87,44.652,0,0],[0,3,10,2,2,4,1,0,4,109,23,30949.04,40.185,0,0],[0,3,10,2,2,4,1,0,4,109,23,8597.34,11.163,0,0],[0,3,10,0,0,4,1,0,4,39,10,60557.18,66.975,0,0],[0,3,10,0,0,4,1,0,4,35,10,44408.6,49.115,0,0],[0,3,10,0,0,4,1,0,4,35,10,80742.92,89.3,0,0],[0,3,10,2,0,0,0,0,8,61,36,147932.23,80.37,0,0],[0,3,10,2,0,0,0,0,8,104,40,289810.2,200.925,0,0],[0,3,10,2,2,0,0,0,8,95,23,39410.32,44.65,0,0],[0,3,10,2,2,0,0,0,8,64,14,61518.77,89.3,0,0],[0,3,10,2,2,0,0,0,8,131,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,54,14,9227.82,13.395,0,0],[0,3,10,2,2,0,0,0,8,54,14,52290.95,75.905,0,0],[0,3,10,2,2,0,0,0,8,108,14,30759.38,44.65,0,0],[0,3,10,2,2,0,0,0,8,83,14,61518.77,89.3,0,0],[0,3,10,0,0,0,0,0,8,35,10,41524.77,40.185,0,0],[0,3,10,0,0,0,0,0,8,35,10,4613.86,4.465,0,0],[0,3,11,0,0,4,1,0,10,41,10,101770.05,107.909,3500000.0,94875.0],[0,3,11,0,0,4,1,0,10,39,10,14037.24,14.884,0,0],[0,3,11,0,0,0,0,0,8,40,46,13672.62,8.93,3000000.0,44593.0],[0,3,11,0,2,4,1,0,7,21,7,69853.76,111.625,0,0],[0,3,11,0,0,4,1,0,7,40,10,4040.77,4.465,0,0],[0,3,11,0,0,4,1,0,7,40,10,56570.8,62.51,0,0],[0,3,11,0,0,4,1,0,7,40,10,16837.3,18.605,0,0],[0,3,11,0,0,4,1,0,7,40,10,26939.68,29.768,0,0],[0,3,11,0,0,4,1,0,7,40,10,47144.44,52.094,0,0],[0,3,11,2,2,4,1,0,4,96,14,68779.48,111.625,0,0],[0,3,11,2,2,4,1,0,4,71,14,27511.79,44.65,0,0],[0,3,11,2,2,4,1,0,4,109,23,11750.31,14.884,0,0],[0,3,11,2,2,4,1,0,4,88,23,11750.31,14.884,0,0],[0,3,11,0,0,4,1,0,4,39,10,103168.22,111.625,0,0],[0,3,11,2,2,4,1,0,4,86,14,55023.26,89.3,0,0],[0,3,11,2,2,0,0,0,8,73,23,11823.09,13.395,0,0],[0,3,11,2,2,0,0,0,8,96,23,59115.48,66.975,0,0],[0,3,11,2,0,0,0,0,8,104,26,118230.52,89.3,0,0],[0,3,11,2,2,0,0,0,8,54,14,83050.33,120.555,0,0],[0,3,11,2,2,0,0,0,8,55,14,30759.38,44.65,0,0],[0,3,11,2,2,0,0,0,8,83,14,153796.92,223.25,0,0],[0,3,11,2,2,0,0,0,8,75,14,12303.75,17.86,0,0],[0,3,11,2,2,0,0,0,8,86,14,61518.77,89.3,0,0],[0,3,11,2,2,4,1,0,2,75,23,162147.07,205.39,0,0],[0,3,11,2,2,4,1,0,2,75,23,14099.74,17.86,0,0],[0,3,11,2,2,0,0,0,8,0,0,-15892.03,0.0,0,0],[0,3,11,2,2,4,1,0,8,0,0,-682.97,0.0,0,0],[0,3,11,2,2,4,1,0,0,134,15,79030.5,89.3,0,0],[0,3,11,2,2,4,1,0,0,132,17,68779.24,89.3,0,0],[0,3,11,2,2,4,1,0,0,74,23,34389.62,44.65,0,0],[0,3,11,0,2,4,1,0,0,49,7,55883.16,89.3,0,0],[0,3,11,0,2,4,1,0,0,50,3,55883.16,89.3,0,0],[0,3,11,2,0,4,1,0,0,117,54,8219.37,8.931,0,0],[0,3,11,2,2,0,0,0,8,54,14,153796.92,223.25,0,0],[0,3,11,2,2,0,0,0,8,83,14,153796.92,223.25,0,0],[0,3,11,2,2,0,0,0,8,60,23,7882.06,8.93,0,0],[0,3,11,2,2,0,0,0,8,81,23,23646.19,26.79,0,0],[0,3,11,2,2,0,0,0,8,83,14,46139.07,66.975,0,0],[0,3,11,2,2,0,0,0,8,84,14,12303.75,17.86,0,0],[0,3,11,2,2,0,0,0,8,107,23,23646.19,26.79,0,0],[0,3,11,2,2,0,0,0,8,64,14,21531.56,31.255,0,0],[0,3,11,2,2,0,0,0,8,87,14,21531.56,31.255,0,0],[0,3,11,2,2,0,0,0,8,108,14,9227.81,13.395,0,0],[1,0,0,2,0,4,1,0,8,112,53,88432.71,89.3,4000000.0,55971.42],[1,0,0,2,0,4,1,0,8,114,53,8843.27,8.93,0,0],[1,0,0,2,0,4,1,0,8,116,53,13264.9,13.395,0,0],[1,0,0,2,0,4,1,0,8,117,53,44216.35,44.65,0,0],[1,0,0,2,2,4,1,0,8,109,23,10766.92,20.839,0,0],[1,0,0,2,2,4,1,0,8,109,23,4614.4,8.931,0,0],[1,0,0,2,0,4,1,0,8,122,53,8843.27,8.93,0,0],[1,0,0,2,0,4,1,0,8,122,53,5896.17,5.954,0,0],[1,0,0,2,0,4,1,0,8,122,53,2948.09,2.977,0,0],[1,0,0,2,0,4,1,0,8,122,53,14740.43,14.885,0,0],[1,0,0,2,0,4,1,0,8,122,53,2948.09,2.977,0,0],[1,0,0,0,2,4,1,0,8,6,7,20827.47,48.373,0,0],[1,0,0,0,0,4,1,0,8,34,46,51233.3,58.045,0,0],[1,0,0,0,0,0,0,0,8,43,10,61230.04,58.045,3500000.0,59630.87],[1,0,0,0,0,0,0,0,8,40,10,47100.03,44.65,0,0],[1,0,0,0,0,0,0,0,8,42,10,47100.03,44.65,0,0],[1,0,0,0,2,0,0,0,8,50,3,55558.81,75.905,0,0],[1,0,0,0,0,0,0,0,8,43,10,70650.05,66.975,0,0],[1,0,0,0,0,0,0,0,8,40,10,23550.01,22.325,0,0],[1,0,0,0,0,0,0,0,8,23,6,24511.24,22.325,0,0],[1,0,0,0,0,0,0,0,8,42,10,47100.03,44.65,0,0],[1,0,0,2,2,4,1,0,5,130,16,68727.6,98.23,0,0],[1,0,0,2,2,4,1,0,5,96,14,62479.63,89.3,0,0],[1,0,0,2,2,4,1,0,5,67,14,46859.72,66.975,0,0],[1,0,0,2,2,4,1,0,5,135,16,91120.22,130.235,0,0],[1,0,0,2,2,4,1,0,5,54,14,41657.75,59.54,0,0],[1,0,0,2,2,4,1,0,5,132,16,52068.69,74.42,0,0],[1,0,0,2,2,4,1,0,4,74,14,69853.8,111.625,0,0],[1,0,0,2,2,4,1,0,4,71,14,55883.04,89.3,0,0],[1,0,0,2,2,4,1,0,4,86,14,27941.52,44.65,0,0],[1,0,0,0,0,4,1,0,4,39,10,84254.55,89.3,0,0],[1,0,0,0,0,4,1,0,4,22,6,17538.69,17.86,0,0],[1,0,0,0,0,4,1,0,7,40,10,33674.6,37.21,0,0],[1,0,0,0,0,4,1,0,7,40,10,26941.49,29.77,0,0],[1,0,0,0,2,4,1,0,7,20,7,33529.82,53.58,0,0],[1,0,0,0,2,4,1,0,7,21,7,78236.26,125.02,0,0],[1,0,0,0,2,4,1,0,7,20,7,23285.64,37.21,0,0],[1,0,0,2,2,0,0,0,8,0,0,-76360.0,0.0,0,0],[1,0,0,2,2,4,1,0,0,67,23,34819.4,44.65,0,0],[1,0,0,2,2,4,1,0,0,68,23,69638.81,89.3,0,0],[1,0,0,2,2,4,1,0,0,75,23,174097.04,223.25,0,0],[1,0,0,2,2,4,1,0,0,83,23,104458.22,133.95,0,0],[1,0,0,2,2,4,1,0,0,107,23,17409.7,22.325,0,0],[1,0,0,2,2,4,1,0,0,132,17,348194.09,446.5,0,0],[1,0,0,2,0,4,1,0,0,116,30,101449.14,89.3,0,0],[1,0,0,2,2,4,1,0,0,135,17,13927.76,17.86,0,0],[1,0,0,0,2,4,1,0,0,9,7,56742.74,89.3,0,0],[1,0,0,0,2,4,1,0,0,28,7,28371.37,44.65,0,0],[1,0,0,0,2,4,1,0,0,50,3,141856.86,223.25,0,0],[1,0,0,2,2,4,1,0,0,132,16,16249.05,26.79,0,0],[1,0,0,2,2,4,1,0,0,71,23,34819.4,44.65,0,0],[1,0,0,0,0,4,1,0,10,42,47,9443.04,5.954,0,0],[1,0,0,0,2,4,1,0,10,19,1,6945.19,11.908,0,0],[1,0,0,0,2,4,1,0,10,29,1,3472.59,5.954,0,0],[1,0,0,0,2,4,1,0,10,2,1,3472.59,5.954,0,0],[1,0,0,2,2,0,0,0,8,64,14,62479.63,89.3,0,0],[1,0,0,2,0,0,0,0,8,120,53,75456.17,44.65,0,0],[1,0,0,2,2,0,0,0,8,85,14,15619.9,22.325,0,0],[1,0,0,2,2,0,0,0,8,64,14,31239.81,44.65,0,0],[1,0,0,2,2,0,0,0,8,86,14,15619.9,22.325,0,0],[1,0,0,0,0,0,0,0,8,35,10,47100.03,44.65,0,0],[1,0,0,2,0,0,0,0,8,126,53,75456.17,44.65,0,0],[1,0,0,0,0,0,0,0,8,40,10,23550.01,22.325,0,0],[1,0,0,0,0,0,0,0,8,35,10,23550.01,22.325,0,0],[1,0,0,0,0,0,0,0,8,34,10,23550.01,22.325,0,0],[1,0,0,0,0,0,0,0,8,32,10,23550.01,22.325,0,0],[1,0,0,0,0,0,0,0,8,26,8,25712.77,22.325,0,0],[1,0,0,0,0,0,0,0,8,22,6,24511.24,22.325,0,0],[1,0,0,2,2,0,0,0,8,131,14,15619.9,22.325,0,0],[1,0,0,2,2,0,0,0,8,74,14,15619.9,22.325,0,0],[1,0,0,2,2,0,0,0,8,82,14,15619.9,22.325,0,0],[1,0,0,0,0,0,0,0,8,47,5,26193.38,22.325,0,0],[1,0,0,2,2,0,0,0,8,64,14,15619.9,22.325,0,0],[1,0,0,2,2,4,1,0,0,0,0,-17089.0,0.0,0,0],[1,0,0,2,2,4,1,0,0,0,0,-3213.0,0.0,0,0],[1,0,0,2,2,4,1,0,5,132,16,52072.19,74.425,0,0],[1,0,0,2,2,4,1,0,5,54,14,93719.45,133.95,0,0],[1,0,0,2,2,4,1,0,4,71,14,220093.06,357.2,0,0],[1,0,0,2,2,4,1,0,4,89,14,36686.28,59.54,0,0],[1,0,0,2,2,0,0,0,8,96,23,7978.16,8.93,0,0],[1,0,0,2,2,0,0,0,8,135,16,31239.81,44.65,0,0],[1,0,0,2,2,0,0,0,8,70,14,31239.81,44.65,0,0],[1,0,0,2,2,0,0,0,8,83,38,216275.67,133.95,0,0],[1,0,0,0,2,4,1,0,0,51,3,31294.47,58.045,0,0],[1,0,0,2,0,4,1,0,0,121,54,29403.05,17.86,0,0],[1,0,0,2,2,4,1,0,0,132,16,2751.16,4.465,0,0],[1,0,0,2,2,4,1,0,0,132,16,93539.55,151.81,0,0],[1,0,0,2,2,4,1,0,0,74,23,36339.46,44.65,0,0],[1,0,0,2,2,4,1,0,0,135,17,18169.73,22.325,0,0],[1,0,0,0,2,4,1,0,0,50,3,59383.99,89.3,0,0],[1,0,0,2,2,4,1,0,0,75,23,72678.93,89.3,0,0],[1,0,0,2,2,4,1,0,0,75,23,109018.39,133.95,0,0],[1,0,0,2,2,4,1,0,0,96,23,4845.8,5.954,0,0],[1,0,0,2,2,4,1,0,0,83,23,36339.46,44.65,0,0],[1,0,0,2,2,4,1,0,0,96,52,17549.3,17.86,0,0],[1,0,1,2,0,0,0,0,8,118,53,101234.21,66.975,3500000.0,58386.87],[1,0,1,0,0,0,0,0,8,41,46,100207.72,66.975,0,0],[1,0,1,2,2,0,0,0,8,74,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,75,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,64,14,46859.72,66.975,0,0],[1,0,1,2,0,4,1,0,9,116,30,102983.17,85.583,4000000.0,56199.42],[1,0,1,2,2,4,1,0,9,84,23,14864.73,17.86,0,0],[1,0,1,0,2,4,1,0,0,16,7,8774.65,13.395,0,0],[1,0,1,0,2,4,1,0,0,16,7,108220.67,165.205,0,0],[1,0,1,2,2,4,1,0,0,81,23,71792.64,89.3,0,0],[1,0,1,2,2,4,1,0,0,60,23,21537.79,26.79,0,0],[1,0,1,2,2,4,1,0,0,68,23,53844.48,66.975,0,0],[1,0,1,2,2,4,1,0,0,83,23,107688.96,133.95,0,0],[1,0,1,2,0,4,1,0,0,125,30,26146.68,22.325,0,0],[1,0,1,0,2,4,1,0,0,9,7,49723.01,75.905,0,0],[1,0,1,0,2,4,1,0,0,13,7,87746.49,133.95,0,0],[1,0,1,2,2,4,1,0,0,88,23,23933.56,29.77,0,0],[1,0,1,2,2,4,1,0,0,132,17,107688.96,133.95,0,0],[1,0,1,2,2,0,0,0,8,0,0,-92716.0,0.0,0,0],[1,0,1,2,2,4,1,0,5,132,16,93719.45,133.95,0,0],[1,0,1,0,0,4,1,0,5,39,47,74503.29,44.655,0,0],[1,0,1,0,0,4,1,0,5,39,46,35633.4,23.816,0,0],[1,0,1,2,2,4,1,0,5,54,34,16552.29,53.58,0,0],[1,0,1,2,2,4,1,0,5,116,42,68967.9,223.25,0,0],[1,0,1,2,2,0,0,0,8,54,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,60,23,19945.42,22.325,0,0],[1,0,1,2,2,0,0,0,8,83,14,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,87,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,131,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,74,14,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,135,16,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,130,16,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,81,23,39890.84,44.65,0,0],[1,0,1,2,2,0,0,0,8,54,14,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,96,14,62479.63,89.3,0,0],[1,0,1,0,2,0,0,0,8,13,18,21627.56,44.65,0,0],[1,0,1,2,2,0,0,0,8,60,23,15956.33,17.86,0,0],[1,0,1,0,2,4,1,0,0,4,7,88651.11,133.95,0,0],[1,0,1,2,2,4,1,0,0,74,23,21759.81,26.79,0,0],[1,0,1,2,2,4,1,0,0,83,23,90665.91,111.625,0,0],[1,0,1,2,2,4,1,0,0,89,23,32639.72,40.185,0,0],[1,0,1,2,0,4,1,0,0,120,30,52832.48,44.65,0,0],[1,0,1,2,0,4,1,0,0,122,30,264162.41,223.25,0,0],[1,0,1,2,2,4,1,0,0,135,17,58026.18,71.44,0,0],[1,0,1,2,2,4,1,0,0,131,23,72532.72,89.3,0,0],[1,0,1,2,2,4,1,0,0,97,23,60450.7,74.425,0,0],[1,0,1,0,2,4,1,0,0,48,3,61566.02,93.025,0,0],[1,0,1,0,2,4,1,0,0,50,3,147751.85,223.25,0,0],[1,0,1,0,0,4,1,0,0,35,47,22836.93,14.885,0,0],[1,0,1,2,0,4,1,0,0,117,54,5104.72,2.977,0,0],[1,0,1,0,2,4,1,0,0,13,7,88651.11,133.95,0,0],[1,0,1,2,2,4,1,0,0,116,42,57865.75,191.995,0,0],[1,0,1,0,0,4,1,0,0,44,47,22836.93,14.885,0,0],[1,0,1,2,2,4,1,0,0,115,42,80742.91,267.9,0,0],[1,0,1,2,2,4,1,0,5,0,0,-9942.0,0.0,0,0],[1,0,1,2,2,4,1,0,5,0,0,-24854.0,0.0,0,0],[1,0,1,2,2,0,0,0,8,74,14,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,70,14,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,75,14,15619.9,22.325,0,0],[1,0,1,2,2,0,0,0,8,132,16,31239.81,44.65,0,0],[1,0,1,2,2,0,0,0,8,135,16,46859.72,66.975,0,0],[1,0,1,2,2,4,1,0,10,91,23,7584.07,8.93,0,0],[1,0,1,2,2,4,1,0,8,0,0,-12723.57,0.0,0,0],[1,0,1,2,2,0,0,0,8,0,0,-55904.43,0.0,0,0],[1,0,2,0,0,4,1,0,1,40,46,611667.87,483.73,4000000.0,79629.42],[1,0,2,0,2,4,1,0,10,17,7,20091.01,29.768,0,0],[1,0,2,0,2,4,1,0,10,29,1,12630.14,22.325,0,0],[1,0,2,2,2,0,0,0,8,86,14,31239.81,44.65,3500000.0,80381.87],[1,0,2,0,0,0,0,0,8,24,6,46619.51,44.65,0,0],[1,0,2,2,2,0,0,0,8,131,14,31239.81,44.65,0,0],[1,0,2,2,2,0,0,0,8,71,14,31239.81,44.65,0,0],[1,0,2,2,2,0,0,0,8,88,14,31239.81,44.65,0,0],[1,0,2,0,0,4,1,0,7,40,47,41987.12,29.77,0,0],[1,0,2,0,2,4,1,0,7,15,7,29532.46,44.65,0,0],[1,0,2,0,2,4,1,0,7,0,32,31707.51,44.655,0,0],[1,0,2,0,2,4,1,0,7,13,7,28663.85,44.65,0,0],[1,0,2,2,2,4,1,0,7,54,41,7644.55,8.931,0,0],[1,0,2,2,2,4,1,0,7,54,41,5096.36,5.954,0,0],[1,0,2,2,2,4,1,0,7,74,23,35178.37,44.65,0,0],[1,0,2,2,2,4,1,0,7,83,23,52767.55,66.975,0,0],[1,0,2,2,0,4,1,0,7,122,30,70356.74,66.975,0,0],[1,0,2,2,0,4,1,0,7,116,53,41407.99,29.77,0,0],[1,0,2,2,2,0,0,0,8,54,14,9371.94,13.395,0,0],[1,0,2,2,2,0,0,0,8,55,14,15619.9,22.325,0,0],[1,0,2,2,2,0,0,0,8,80,14,15619.9,22.325,0,0],[1,0,2,2,2,0,0,0,8,82,14,6247.96,8.93,0,0],[1,0,2,2,2,0,0,0,8,81,23,3989.08,4.465,0,0],[1,0,2,2,2,0,0,0,8,83,14,31239.81,44.65,0,0],[1,0,2,2,2,0,0,0,8,96,14,15619.9,22.325,0,0],[1,0,2,0,2,0,0,0,8,50,2,13697.45,22.325,0,0],[1,0,2,2,2,0,0,0,8,77,14,12495.92,17.86,0,0],[1,0,2,2,2,0,0,0,8,89,14,12495.92,17.86,0,0],[1,0,2,2,2,0,0,0,8,92,23,19945.42,22.325,0,0],[1,0,2,0,0,0,0,0,8,40,10,22108.22,22.325,0,0],[1,0,2,2,2,0,0,0,8,83,14,156199.09,223.25,0,0],[1,0,2,2,2,0,0,0,8,132,16,31239.81,44.65,0,0],[1,0,2,2,2,0,0,0,8,135,16,137455.2,196.46,0,0],[1,0,2,2,0,0,0,0,8,106,26,4806.34,3.721,0,0],[1,0,2,2,0,0,0,0,8,102,26,115347.02,89.3,0,0],[1,0,2,2,2,0,0,0,8,83,14,62479.63,89.3,0,0],[1,0,2,2,2,0,0,0,8,86,14,31239.81,44.65,0,0],[1,0,2,2,2,4,1,0,0,54,23,35178.37,44.65,0,0],[1,0,2,2,2,4,1,0,0,68,23,3517.84,4.465,0,0],[1,0,2,2,2,4,1,0,0,68,23,3517.84,4.465,0,0],[1,0,2,2,2,4,1,0,0,68,23,14071.35,17.86,0,0],[1,0,2,2,2,4,1,0,0,68,23,10553.51,13.395,0,0],[1,0,2,2,2,4,1,0,0,68,23,10553.51,13.395,0,0],[1,0,2,2,2,4,1,0,0,68,23,10553.51,13.395,0,0],[1,0,2,2,2,4,1,0,0,60,23,52767.55,66.975,0,0],[1,0,2,2,2,4,1,0,0,81,23,52767.55,66.975,0,0],[1,0,2,2,2,4,1,0,0,83,23,105535.11,133.95,0,0],[1,0,2,2,2,4,1,0,0,132,17,175891.86,223.25,0,0],[1,0,2,2,2,4,1,0,0,79,23,35178.37,44.65,0,0],[1,0,2,2,2,4,1,0,0,67,23,35178.37,44.65,0,0],[1,0,2,2,2,4,1,0,0,74,23,52767.55,66.975,0,0],[1,0,2,2,2,4,1,0,0,131,23,70356.74,89.3,0,0],[1,0,2,2,0,4,1,0,0,122,30,187617.99,178.6,0,0],[1,0,2,2,0,4,1,0,0,116,30,93808.99,89.3,0,0],[1,0,2,2,2,4,1,0,0,97,23,87945.93,111.625,0,0],[1,0,2,2,2,4,1,0,0,97,23,11727.43,14.885,0,0],[1,0,2,2,2,4,1,0,0,59,23,21107.02,26.79,0,0],[1,0,2,2,2,4,1,0,0,58,23,21107.02,26.79,0,0],[1,0,2,0,0,4,1,0,0,35,10,23452.24,26.79,0,0],[1,0,2,0,0,4,1,0,0,40,10,42995.79,49.115,0,0],[1,0,2,0,2,4,1,0,0,0,7,28663.85,44.65,0,0],[1,0,2,0,2,4,1,0,0,3,7,28663.85,44.65,0,0],[1,0,2,0,2,4,1,0,0,13,7,25797.47,40.185,0,0],[1,0,2,0,2,4,1,0,0,13,7,60194.1,93.765,0,0],[1,0,2,0,2,4,1,0,0,19,7,17198.31,26.79,0,0],[1,0,2,0,2,4,1,0,0,48,3,28663.85,44.65,0,0],[1,0,2,0,2,4,1,0,0,49,7,28663.85,44.65,0,0],[1,0,2,0,2,4,1,0,0,51,3,48728.55,75.905,0,0],[1,0,2,2,2,4,1,0,7,132,17,35176.02,44.65,0,0],[1,0,2,2,2,4,1,0,7,83,23,70352.05,89.3,0,0],[1,0,2,0,2,4,1,0,7,0,32,25363.78,35.724,0,0],[1,0,2,0,2,4,1,0,7,0,32,6340.95,8.931,0,0],[1,0,2,0,0,4,1,0,7,40,10,58625.09,66.975,0,0],[1,0,2,2,0,4,1,0,7,120,54,56637.9,35.724,0,0],[1,0,2,0,2,4,1,0,7,18,7,23887.51,37.21,0,0],[1,0,2,2,2,4,1,0,5,0,0,-9960.0,0.0,0,0],[1,0,2,2,2,4,1,0,5,0,0,-3984.0,0.0,0,0],[1,0,2,2,0,0,0,0,8,62,21,23357.77,13.395,0,0],[1,0,2,2,0,0,0,0,8,62,21,5191.19,2.977,0,0],[1,0,2,2,0,0,0,0,8,103,55,182633.01,111.625,0,0],[1,0,2,2,2,0,0,0,8,132,16,31239.81,44.65,0,0],[1,0,2,2,2,0,0,0,8,74,14,15619.9,22.325,0,0],[1,0,2,2,2,0,0,0,8,108,14,18743.89,26.79,0,0],[1,0,2,2,2,0,0,0,8,87,14,15619.9,22.325,0,0],[1,0,2,0,0,4,1,0,4,39,10,79923.5,89.3,0,0],[1,0,2,2,2,4,1,0,4,108,14,28229.56,44.65,0,0],[1,0,2,2,2,4,1,0,4,64,14,42344.34,66.975,0,0],[1,0,2,2,2,4,1,0,4,74,14,28229.56,44.65,0,0],[1,0,2,2,2,4,1,0,4,96,14,84688.68,133.95,0,0],[1,0,2,2,2,4,1,0,4,54,14,28229.56,44.65,0,0],[1,0,2,2,2,4,1,0,4,71,14,42344.34,66.975,0,0],[1,0,2,0,2,4,1,0,0,28,7,200647.0,312.55,0,0],[1,0,2,2,2,4,1,0,0,75,23,140713.49,178.6,0,0],[1,0,2,2,2,4,1,0,0,132,17,109052.95,138.415,0,0],[1,0,2,2,2,4,1,0,0,132,17,28142.7,35.72,0,0],[1,0,2,2,2,0,0,0,8,0,0,-36164.0,0.0,0,0],[1,0,0,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,17200.09],[1,0,0,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,0,1,2,2,2,0,1,0,0,0,0.0,0.0,1500000.0,35624.31],[1,0,1,2,2,2,0,1,0,0,0,0.0,0.0,0,0],[1,0,2,2,2,2,0,1,0,0,0,0.0,0.0,1500000.0,51686.09],[1,0,2,2,2,2,0,1,0,0,0,0.0,0.0,0,0],[1,1,3,2,0,4,1,0,7,122,54,47198.23,29.77,4000000.0,52222.36],[1,1,3,2,0,4,1,0,7,117,53,62111.71,44.655,0,0],[1,1,3,2,2,4,1,0,7,74,23,70352.05,89.3,0,0],[1,1,3,2,2,4,1,0,7,86,23,38693.63,49.115,0,0],[1,1,3,2,2,4,1,0,7,54,23,52764.04,66.975,0,0],[1,1,3,2,2,4,1,0,7,131,23,14070.41,17.86,0,0],[1,1,3,2,2,4,1,0,7,131,23,21105.61,26.79,0,0],[1,1,3,2,2,4,1,0,7,93,23,35176.02,44.65,0,0],[1,1,3,2,2,4,1,0,7,96,23,35171.6,44.65,0,0],[1,1,3,2,2,4,1,0,0,135,17,123116.1,156.275,0,0],[1,1,3,2,2,4,1,0,0,60,23,66834.45,84.835,0,0],[1,1,3,2,2,4,1,0,0,79,23,35176.02,44.65,0,0],[1,1,3,2,2,4,1,0,0,83,23,70352.05,89.3,0,0],[1,1,3,2,2,4,1,0,0,84,23,14070.41,17.86,0,0],[1,1,3,2,2,4,1,0,0,91,23,14070.41,17.86,0,0],[1,1,3,2,2,4,1,0,0,97,23,17588.01,22.325,0,0],[1,1,3,2,2,4,1,0,0,97,23,52764.04,66.975,0,0],[1,1,3,2,2,4,1,0,0,75,23,28140.82,35.72,0,0],[1,1,3,2,2,4,1,0,0,75,23,35176.03,44.65,0,0],[1,1,3,0,2,4,1,0,0,49,7,85991.21,133.95,0,0],[1,1,3,0,2,4,1,0,0,50,3,114654.94,178.6,0,0],[1,1,3,0,2,4,1,0,0,9,7,114654.94,178.6,0,0],[1,1,3,2,2,4,1,0,8,83,14,174942.98,250.04,0,0],[1,1,3,2,2,4,1,0,7,73,41,64971.42,75.905,0,0],[1,1,3,2,2,4,1,0,7,73,41,126120.98,147.345,0,0],[1,1,3,2,2,4,1,0,7,97,41,106186.58,66.975,0,0],[1,1,3,0,2,0,0,0,8,51,2,95882.21,156.275,3500000.0,58818.87],[1,1,3,2,2,0,0,0,8,130,16,15619.9,22.325,0,0],[1,1,3,2,2,0,0,0,8,83,14,99967.42,142.88,0,0],[1,1,3,2,2,4,1,0,8,131,23,7978.16,17.86,0,0],[1,1,3,2,2,4,1,0,8,80,23,33243.86,74.42,0,0],[1,1,3,2,2,4,1,0,8,92,23,7979.06,17.862,0,0],[1,1,3,2,2,4,1,0,8,92,23,2659.69,5.954,0,0],[1,1,3,2,2,4,1,0,8,92,23,2659.69,5.954,0,0],[1,1,3,0,0,4,1,0,8,26,48,10309.14,13.395,0,0],[1,1,3,2,0,4,1,0,8,116,54,15860.21,17.86,0,0],[1,1,3,2,0,4,1,0,8,116,54,67405.91,75.905,0,0],[1,1,3,2,0,4,1,0,8,116,54,3965.05,4.465,0,0],[1,1,3,2,0,4,1,0,8,122,54,15860.22,17.86,0,0],[1,1,3,2,0,4,1,0,8,122,54,3965.05,4.465,0,0],[1,1,3,2,0,4,1,0,8,122,54,71370.97,80.37,0,0],[1,1,3,2,0,4,1,0,8,114,54,33043.59,37.21,0,0],[1,1,3,0,0,4,1,0,8,37,47,17422.2,22.325,0,0],[1,1,3,2,0,0,0,0,8,102,26,11534.7,8.93,0,0],[1,1,3,2,2,0,0,0,8,82,14,37487.78,53.58,0,0],[1,1,3,2,2,0,0,0,8,82,14,40611.76,58.045,0,0],[1,1,3,2,2,0,0,0,8,83,14,3123.98,4.465,0,0],[1,1,3,2,2,0,0,0,8,83,14,18743.89,26.79,0,0],[1,1,3,2,2,0,0,0,8,83,14,31239.82,44.65,0,0],[1,1,3,0,2,0,0,0,8,12,1,21915.93,35.72,0,0],[1,1,3,2,2,4,1,0,4,74,14,28610.19,44.65,0,0],[1,1,3,0,0,4,1,0,4,39,10,4050.05,4.465,0,0],[1,1,3,0,0,4,1,0,4,39,10,8100.1,8.93,0,0],[1,1,3,0,0,4,1,0,4,39,10,8100.1,8.93,0,0],[1,1,3,0,2,4,1,0,5,20,7,32683.12,44.652,0,0],[1,1,3,2,2,4,1,0,5,54,14,29160.42,41.678,0,0],[1,1,3,2,2,4,1,0,5,54,14,12497.33,17.862,0,0],[1,1,3,0,2,4,1,0,5,9,7,65363.31,89.3,0,0],[1,1,3,0,2,4,1,0,0,13,7,114655.84,178.6,0,0],[1,1,3,0,2,4,1,0,0,28,7,31530.36,49.115,0,0],[1,1,3,0,2,4,1,0,0,28,7,111789.44,174.135,0,0],[1,1,3,0,2,4,1,0,0,50,3,85991.88,133.95,0,0],[1,1,3,0,2,4,1,0,0,51,3,28663.96,44.65,0,0],[1,1,3,2,2,4,1,0,0,60,23,70356.79,89.3,0,0],[1,1,3,2,2,4,1,0,0,68,23,63321.11,80.37,0,0],[1,1,3,2,2,4,1,0,0,83,23,140713.58,178.6,0,0],[1,1,3,2,2,4,1,0,0,91,23,21107.03,26.79,0,0],[1,1,3,2,2,4,1,0,0,132,17,281427.16,357.2,0,0],[1,1,3,2,2,4,1,0,0,134,15,80780.78,89.3,0,0],[1,1,3,2,2,0,0,0,8,57,12,4133.26,4.465,0,0],[1,1,3,2,2,0,0,0,8,131,14,31239.81,44.65,0,0],[1,1,3,2,2,0,0,0,8,132,16,31239.81,44.65,0,0],[1,1,3,2,2,0,0,0,8,135,16,40611.76,58.045,0,0],[1,1,3,2,2,0,0,0,8,67,14,15619.9,22.325,0,0],[1,1,3,2,2,0,0,0,8,87,14,34363.8,49.115,0,0],[1,1,3,2,2,0,0,0,8,96,14,9371.94,13.395,0,0],[1,1,4,2,2,0,0,0,8,86,14,109339.36,156.275,3500000.0,56990.87],[1,1,4,2,2,0,0,0,8,131,14,46859.72,66.975,0,0],[1,1,4,2,2,0,0,0,8,82,14,46859.72,66.975,0,0],[1,1,4,2,0,4,1,0,7,111,53,8281.56,5.954,4000000.0,52678.36],[1,1,4,2,0,4,1,0,7,111,53,74534.05,53.586,0,0],[1,1,4,2,2,4,1,0,7,83,23,35176.02,44.65,0,0],[1,1,4,2,0,4,1,0,7,122,30,46902.99,44.65,0,0],[1,1,4,2,2,4,1,0,7,54,41,15289.03,17.862,0,0],[1,1,4,2,2,4,1,0,7,54,23,23453.31,29.77,0,0],[1,1,4,2,2,4,1,0,7,75,23,35176.02,44.65,0,0],[1,1,4,2,2,4,1,0,7,97,41,38218.3,44.65,0,0],[1,1,4,0,2,4,1,0,7,13,7,79737.6,120.555,0,0],[1,1,4,2,2,0,0,0,8,0,0,-113750.0,0.0,0,0],[1,1,4,0,0,0,0,0,8,35,10,110541.12,111.625,0,0],[1,1,4,0,0,0,0,0,8,44,10,110541.12,111.625,0,0],[1,1,4,2,2,0,0,0,8,90,14,62479.63,89.3,0,0],[1,1,4,2,2,0,0,0,8,88,14,31239.81,44.65,0,0],[1,1,4,2,2,0,0,0,8,88,14,31239.81,44.65,0,0],[1,1,4,2,2,0,0,0,8,131,14,62479.63,89.3,0,0],[1,1,4,2,2,0,0,0,8,67,14,31239.81,44.65,0,0],[1,1,4,0,0,0,0,0,8,22,6,23309.75,22.325,0,0],[1,1,4,0,0,0,0,0,8,40,10,44216.44,44.65,0,0],[1,1,4,0,0,0,0,0,8,35,10,22108.22,22.325,0,0],[1,1,4,0,0,0,0,0,8,32,10,17686.57,17.86,0,0],[1,1,4,2,2,4,1,0,8,81,23,1702.24,3.721,0,0],[1,1,4,2,2,4,1,0,8,81,23,3404.49,7.442,0,0],[1,1,4,2,2,4,1,0,8,81,23,1702.24,3.721,0,0],[1,1,4,2,2,4,1,0,8,82,23,8511.22,18.605,0,0],[1,1,4,2,2,4,1,0,8,85,23,5106.73,11.163,0,0],[1,1,4,2,2,4,1,0,8,92,23,5106.73,11.163,0,0],[1,1,4,2,2,4,1,0,8,92,23,1702.24,3.721,0,0],[1,1,4,2,2,4,1,0,8,108,23,3404.49,7.442,0,0],[1,1,4,2,2,4,1,0,8,108,23,1702.25,3.721,0,0],[1,1,4,2,2,4,1,0,8,108,23,3404.49,7.442,0,0],[1,1,4,2,2,4,1,0,8,108,23,3404.49,7.442,0,0],[1,1,4,2,2,4,1,0,8,108,23,3404.49,7.442,0,0],[1,1,4,2,0,4,1,0,8,114,54,105739.5,119.072,0,0],[1,1,4,2,0,4,1,0,8,116,54,3304.36,3.721,0,0],[1,1,4,2,0,4,1,0,8,116,54,13217.44,14.884,0,0],[1,1,4,2,0,4,1,0,8,116,54,6608.72,7.442,0,0],[1,1,4,2,0,4,1,0,8,116,54,26434.87,29.768,0,0],[1,1,4,2,0,4,1,0,8,118,54,19826.15,22.326,0,0],[1,1,4,2,0,4,1,0,8,120,54,3304.35,3.721,0,0],[1,1,4,2,2,4,1,0,8,82,23,4085.2,8.93,0,0],[1,1,4,2,2,4,1,0,8,85,23,4085.2,8.93,0,0],[1,1,4,2,0,4,1,0,8,118,54,71370.97,80.37,0,0],[1,1,4,2,0,4,1,0,8,120,54,3965.05,4.465,0,0],[1,1,4,2,2,4,1,0,8,80,23,21790.21,47.632,0,0],[1,1,4,2,2,4,1,0,8,80,23,14980.77,32.747,0,0],[1,1,4,2,2,4,1,0,8,81,23,1361.89,2.977,0,0],[1,1,4,2,2,4,1,0,8,81,23,4085.66,8.931,0,0],[1,1,4,2,2,4,1,0,8,81,23,9533.22,20.839,0,0],[1,1,4,2,2,4,1,0,8,81,23,12256.99,26.793,0,0],[1,1,4,2,2,4,1,0,8,81,23,5447.55,11.908,0,0],[1,1,4,2,2,4,1,0,8,82,23,1361.88,2.977,0,0],[1,1,4,2,2,4,1,0,8,83,23,2723.77,5.954,0,0],[1,1,4,2,2,4,1,0,8,85,23,1361.89,2.977,0,0],[1,1,4,2,2,4,1,0,8,85,23,2723.77,5.954,0,0],[1,1,4,2,2,4,1,0,8,92,23,6809.44,14.885,0,0],[1,1,4,2,0,4,1,0,8,118,54,10574.66,11.908,0,0],[1,1,4,2,0,4,1,0,0,122,30,234514.74,223.25,0,0],[1,1,4,2,2,4,1,0,0,132,17,105528.08,133.95,0,0],[1,1,4,2,2,4,1,0,0,97,23,66834.45,84.835,0,0],[1,1,4,2,2,4,1,0,0,73,23,4563.69,8.931,0,0],[1,1,4,2,2,4,1,0,0,73,23,10648.61,20.839,0,0],[1,1,4,2,2,4,1,0,7,54,41,50963.44,59.54,0,0],[1,1,4,2,0,4,1,0,7,122,30,140708.98,133.95,0,0],[1,1,4,2,2,4,1,0,7,97,23,70352.05,89.3,0,0],[1,1,4,2,2,4,1,0,7,83,23,52764.04,66.975,0,0],[1,1,4,0,0,4,1,0,6,30,10,11466.07,11.908,0,0],[1,1,4,0,2,0,0,0,6,13,1,125631.7,223.25,0,0],[1,1,4,0,2,0,0,0,6,16,1,87942.19,156.275,0,0],[1,1,4,0,2,0,0,0,6,28,1,32664.24,58.045,0,0],[1,1,4,0,2,0,0,0,6,20,1,8376.38,14.885,0,0],[1,1,4,2,2,0,0,0,8,67,14,15619.9,22.325,0,0],[1,1,4,2,2,0,0,0,8,131,14,15619.9,22.325,0,0],[1,1,4,2,2,0,0,0,8,87,14,12495.92,17.86,0,0],[1,1,4,2,2,0,0,0,8,132,16,15619.9,22.325,0,0],[1,1,4,2,2,0,0,0,8,70,14,15619.9,22.325,0,0],[1,1,4,2,2,0,0,0,8,83,14,15619.9,22.325,0,0],[1,1,4,0,0,0,0,0,8,22,6,13985.85,13.395,0,0],[1,1,4,0,0,0,0,0,8,40,10,66324.67,66.975,0,0],[1,1,4,0,0,0,0,0,8,39,10,13264.93,13.395,0,0],[1,1,4,2,2,0,0,0,8,90,14,15619.9,22.325,0,0],[1,1,4,0,0,0,0,0,8,34,10,26529.86,26.79,0,0],[1,1,4,0,2,0,0,0,8,20,1,54789.83,89.3,0,0],[1,1,4,2,2,0,0,0,8,135,16,83309.91,119.072,0,0],[1,1,4,2,2,0,0,0,8,135,16,31243.31,44.655,0,0],[1,1,4,2,0,4,1,0,0,126,43,128107.54,111.625,0,0],[1,1,4,2,2,4,1,0,0,86,41,152872.67,178.6,0,0],[1,1,4,0,0,4,1,0,5,40,46,74975.56,53.58,0,0],[1,1,4,0,0,4,1,0,5,40,47,69696.63,44.655,0,0],[1,1,4,0,0,4,1,0,5,40,47,69688.82,44.65,0,0],[1,1,4,0,0,4,1,0,5,37,47,69688.82,44.65,0,0],[1,1,4,0,0,4,1,0,5,39,47,83626.59,53.58,0,0],[1,1,4,2,2,4,1,0,5,54,14,62479.63,89.3,0,0],[1,1,4,2,2,4,1,0,5,54,41,74983.96,77.402,0,0],[1,1,4,1,1,4,1,0,5,136,39,42298.64,11.908,0,0],[1,1,4,2,2,4,1,0,0,60,23,105528.1,133.95,0,0],[1,1,4,2,2,4,1,0,0,68,23,70352.07,89.3,0,0],[1,1,4,2,2,4,1,0,0,74,23,52764.05,66.975,0,0],[1,1,4,2,2,4,1,0,0,79,23,31658.43,40.185,0,0],[1,1,4,2,2,4,1,0,0,81,23,42211.24,53.58,0,0],[1,1,4,2,2,4,1,0,0,132,17,175880.18,223.25,0,0],[1,1,4,0,2,4,1,0,0,3,7,14331.86,22.325,0,0],[1,1,4,0,2,4,1,0,0,13,7,57327.47,89.3,0,0],[1,1,4,0,2,4,1,0,0,48,3,42995.6,66.975,0,0],[1,1,4,0,2,4,1,0,0,50,3,143318.67,223.25,0,0],[1,1,4,0,0,4,1,0,0,35,46,18531.29,14.885,0,0],[1,1,4,0,0,4,1,0,0,40,46,7412.52,5.954,0,0],[1,1,4,0,0,4,1,0,0,40,46,11118.77,8.931,0,0],[1,1,4,2,0,4,1,0,0,53,24,17895.72,17.86,0,0],[1,1,4,1,1,4,1,0,0,137,13,52128.87,22.325,0,0],[1,1,4,2,2,4,1,0,7,60,41,477728.76,558.125,0,0],[1,1,5,2,2,4,1,0,7,54,41,-10192.68,-11.908,4000000.0,95467.36],[1,1,5,0,2,4,1,0,5,13,7,130726.62,178.6,0,0],[1,1,5,0,0,4,1,0,5,39,47,69696.63,44.655,0,0],[1,1,5,2,2,4,1,0,5,0,0,-2694.0,0.0,0,0],[1,1,5,2,2,4,1,0,5,0,0,-10774.0,0.0,0,0],[1,1,5,2,2,4,1,0,7,0,0,-48859.0,0.0,0,0],[1,1,5,2,2,0,0,0,8,82,14,31241.21,44.652,3500000.0,72573.87],[1,1,5,2,2,0,0,0,8,59,14,31241.21,44.652,0,0],[1,1,5,0,0,0,0,0,8,46,5,26193.38,22.325,0,0],[1,1,5,2,2,0,0,0,8,83,14,18743.89,26.79,0,0],[1,1,5,2,2,0,0,0,8,96,14,15619.9,22.325,0,0],[1,1,5,0,0,0,0,0,8,23,6,23309.75,22.325,0,0],[1,1,5,2,2,0,0,0,8,64,14,9371.94,13.395,0,0],[1,1,5,2,2,0,0,0,8,74,14,6247.96,8.93,0,0],[1,1,5,2,0,0,0,0,8,111,30,44061.08,74.425,0,0],[1,1,5,2,2,0,0,0,8,96,14,62479.63,89.3,0,0],[1,1,5,2,0,0,0,0,8,114,30,8811.62,7.442,0,0],[1,1,5,2,2,0,0,0,8,68,14,31239.81,44.65,0,0],[1,1,5,2,2,0,0,0,8,54,14,24991.85,35.72,0,0],[1,1,5,2,2,0,0,0,8,54,14,37487.78,53.58,0,0],[1,1,5,2,2,0,0,0,8,74,14,31239.81,44.65,0,0],[1,1,5,2,2,4,1,0,7,96,41,76445.16,89.31,0,0],[1,1,5,2,2,4,1,0,7,96,41,38218.3,44.65,0,0],[1,1,5,2,2,4,1,0,7,73,41,38218.3,44.65,0,0],[1,1,5,0,2,4,1,0,7,13,7,57327.71,89.3,0,0],[1,1,5,0,2,4,1,0,7,0,7,42995.78,66.975,0,0],[1,1,5,0,2,4,1,0,7,7,7,28663.85,44.65,0,0],[1,1,5,2,2,4,1,0,7,73,23,17589.18,22.325,0,0],[1,1,5,0,0,4,1,0,7,39,47,41407.99,29.77,0,0],[1,1,5,2,2,4,1,0,7,97,23,52767.55,66.975,0,0],[1,1,5,0,2,4,1,0,0,3,7,14331.86,22.325,0,0],[1,1,5,0,2,4,1,0,0,13,7,85991.21,133.95,0,0],[1,1,5,0,0,4,1,0,0,23,6,24753.42,26.79,0,0],[1,1,5,0,2,4,1,0,0,48,3,14331.86,22.325,0,0],[1,1,5,0,2,4,1,0,0,49,7,42995.6,66.975,0,0],[1,1,5,0,2,4,1,0,0,50,3,171982.42,267.9,0,0],[1,1,5,0,0,4,1,0,0,35,47,62104.75,44.65,0,0],[1,1,5,0,0,4,1,0,0,35,47,41407.8,29.77,0,0],[1,1,5,0,0,4,1,0,0,40,47,62104.75,44.65,0,0],[1,1,5,0,0,4,1,0,0,43,47,62104.75,44.65,0,0],[1,1,5,2,2,4,1,0,0,54,23,35176.16,44.65,0,0],[1,1,5,2,2,4,1,0,0,75,23,140704.65,178.6,0,0],[1,1,5,2,2,4,1,0,0,83,23,10552.85,13.395,0,0],[1,1,5,2,2,4,1,0,0,83,23,94975.63,120.555,0,0],[1,1,5,2,2,4,1,0,0,85,23,28140.93,35.72,0,0],[1,1,5,2,2,4,1,0,0,89,23,24623.31,31.255,0,0],[1,1,5,2,2,4,1,0,0,91,23,14070.46,17.86,0,0],[1,1,5,2,2,4,1,0,0,107,23,21105.69,26.79,0,0],[1,1,5,2,2,4,1,0,0,109,23,17588.08,22.325,0,0],[1,1,5,2,2,4,1,0,0,131,23,42211.39,53.58,0,0],[1,1,5,2,2,4,1,0,0,132,17,175880.81,223.25,0,0],[1,1,5,2,2,4,1,0,0,96,23,35176.16,44.65,0,0],[1,1,5,2,2,4,1,0,0,97,23,35176.16,44.65,0,0],[1,1,5,2,0,0,0,0,8,127,11,36045.94,66.975,0,0],[1,1,5,0,0,0,0,0,8,35,46,28115.83,40.185,0,0],[1,1,5,2,0,0,0,0,8,122,53,18585.76,23.816,0,0],[1,1,5,2,0,0,0,0,8,120,53,18585.76,23.816,0,0],[1,1,5,2,0,0,0,0,8,116,53,2323.22,2.977,0,0],[1,1,5,2,0,0,0,0,8,116,53,2323.22,2.977,0,0],[1,1,5,2,0,0,0,0,8,116,53,11616.1,14.885,0,0],[1,1,5,2,2,0,0,0,8,63,23,16621.93,37.21,0,0],[1,1,5,2,0,0,0,0,8,98,49,66180.35,75.905,0,0],[1,1,5,2,0,0,0,0,8,112,53,69688.82,89.3,0,0],[1,1,5,0,0,0,0,0,8,36,47,69688.82,89.3,0,0],[1,1,5,0,0,0,0,0,8,33,47,34844.41,44.65,0,0],[1,1,5,0,2,0,0,0,8,51,3,10894.37,29.768,0,0],[1,1,5,0,2,0,0,0,8,36,9,24511.24,89.3,0,0],[1,1,5,2,2,0,0,0,8,116,42,22830.12,74.42,0,0],[1,1,5,0,2,0,0,0,8,32,9,16342.65,59.54,0,0],[1,1,5,2,2,0,0,0,8,79,23,26596.87,59.54,0,0],[1,1,5,0,2,0,0,0,8,35,29,2451.12,8.93,0,0],[1,1,5,0,2,0,0,0,8,35,29,13481.18,49.115,0,0],[1,1,5,2,2,0,0,0,8,130,17,3324.39,7.442,0,0],[1,1,5,2,2,0,0,0,8,130,17,13297.54,29.768,0,0],[1,1,5,0,0,0,0,0,8,47,5,15280.15,26.047,0,0],[1,1,5,2,0,0,0,0,8,116,54,142741.94,160.74,0,0],[1,1,5,0,0,0,0,0,8,46,5,1692.84,2.977,0,0],[1,1,5,0,0,0,0,0,8,46,5,1692.84,2.977,0,0],[1,1,5,0,0,0,0,0,8,46,5,13542.68,23.816,0,0],[1,1,5,2,2,0,0,0,8,64,23,1329.84,2.977,0,0],[1,1,5,2,2,0,0,0,8,64,23,9308.9,20.839,0,0],[1,1,5,2,2,0,0,0,8,64,23,9308.9,20.839,0,0],[1,1,5,2,2,0,0,0,8,64,23,6649.22,14.885,0,0],[1,1,5,2,2,0,0,0,8,70,23,15958.12,35.724,0,0],[1,1,5,2,2,0,0,0,8,70,23,11968.59,26.793,0,0],[1,1,5,2,2,0,0,0,8,76,23,6648.77,14.884,0,0],[1,1,5,2,2,0,0,0,8,76,23,9973.16,22.326,0,0],[1,1,5,2,2,0,0,0,8,132,17,1662.19,3.721,0,0],[1,1,5,2,2,0,0,0,8,132,17,1662.19,3.721,0,0],[1,1,5,2,2,0,0,0,8,132,17,9973.16,22.326,0,0],[1,1,5,2,2,0,0,0,8,132,17,8310.96,18.605,0,0],[1,1,5,2,2,0,0,0,8,132,17,8310.96,18.605,0,0],[1,1,5,2,2,0,0,0,8,75,23,1329.84,2.977,0,0],[1,1,5,2,2,0,0,0,8,75,23,25267.03,56.563,0,0],[1,1,5,2,2,0,0,0,8,58,23,26596.87,59.54,0,0],[1,1,5,2,2,0,0,0,8,59,23,3324.38,7.442,0,0],[1,1,5,2,2,0,0,0,8,59,23,1662.19,3.721,0,0],[1,1,5,2,2,0,0,0,8,59,23,9973.15,22.326,0,0],[1,1,5,2,2,0,0,0,8,89,23,1662.19,3.721,0,0],[1,1,5,2,2,0,0,0,8,89,23,3324.39,7.442,0,0],[1,1,5,2,2,0,0,0,8,89,23,11635.35,26.047,0,0],[1,1,5,2,2,0,0,0,8,89,23,9973.16,22.326,0,0],[1,1,5,2,2,0,0,0,8,74,23,11967.25,26.79,0,0],[1,1,5,0,2,0,0,0,8,32,33,6848.72,22.325,0,0],[1,1,5,2,0,0,0,0,8,110,53,63884.28,40.931,0,0],[1,1,5,2,2,0,0,0,8,90,14,6247.96,8.93,0,0],[1,1,5,2,2,0,0,0,8,90,14,5206.86,7.442,0,0],[1,1,5,2,2,0,0,0,8,90,14,12497.32,17.862,0,0],[1,1,5,0,0,0,0,0,8,40,10,44216.44,44.65,0,0],[1,1,5,2,2,0,0,0,8,71,14,31239.81,44.65,0,0],[1,1,5,2,2,0,0,0,8,131,14,184314.93,263.435,0,0],[1,1,5,2,2,0,0,0,8,131,14,3123.98,4.465,0,0],[1,1,5,2,2,0,0,0,8,67,14,15619.9,22.325,0,0],[1,1,5,0,0,0,0,0,8,41,10,22108.22,22.325,0,0],[1,1,5,2,2,4,1,0,0,134,15,60578.82,66.975,0,0],[1,1,5,2,2,4,1,0,0,60,23,105528.08,133.95,0,0],[1,1,5,0,2,4,1,0,0,17,7,25797.36,40.185,0,0],[1,1,5,0,2,4,1,0,0,17,7,28663.74,44.65,0,0],[1,1,5,0,2,4,1,0,0,12,7,40129.23,62.51,0,0],[1,1,5,0,2,4,1,0,0,13,7,57327.47,89.3,0,0],[1,1,5,2,2,0,0,0,8,0,0,-38103.0,0.0,0,0],[1,1,5,2,2,0,0,0,8,0,0,-47135.56,0.0,0,0],[1,1,5,2,2,4,1,0,8,0,0,-25103.44,0.0,0,0],[1,1,5,2,2,0,0,0,8,0,0,-37084.75,0.0,0,0],[1,1,5,2,2,4,1,0,8,0,0,-32025.25,0.0,0,0],[1,1,5,2,2,4,1,0,5,0,0,-10544.0,0.0,0,0],[1,1,5,2,2,4,1,0,5,0,0,-42175.0,0.0,0,0],[1,1,5,2,0,4,1,0,8,114,30,11073.47,8.93,0,0],[1,2,6,2,2,4,1,0,0,134,15,121157.64,133.95,4000000.0,50637.56],[1,2,6,2,2,4,1,0,0,60,23,70352.05,89.3,0,0],[1,2,6,2,2,4,1,0,0,81,23,24623.22,31.255,0,0],[1,2,6,2,2,4,1,0,0,83,23,70352.05,89.3,0,0],[1,2,6,2,0,4,1,0,0,122,30,70354.49,66.975,0,0],[1,2,6,2,0,4,1,0,0,125,30,70354.49,66.975,0,0],[1,2,6,0,2,4,1,0,0,16,7,8599.12,13.395,0,0],[1,2,6,0,2,4,1,0,0,16,7,34396.48,53.58,0,0],[1,2,6,2,2,0,0,0,8,82,23,14959.73,33.489,3500000.0,57980.87],[1,2,6,2,0,0,0,0,8,110,53,3484.44,4.465,0,0],[1,2,6,2,0,0,0,0,8,122,54,91196.23,102.695,0,0],[1,2,6,2,0,0,0,0,8,122,54,7930.11,8.93,0,0],[1,2,6,2,2,0,0,0,8,82,14,31239.81,44.65,0,0],[1,2,6,2,2,0,0,0,8,54,14,31239.81,44.65,0,0],[1,2,6,2,2,0,0,0,8,83,14,93719.45,133.95,0,0],[1,2,6,2,2,0,0,0,8,68,14,31239.81,44.65,0,0],[1,2,6,2,2,0,0,0,8,71,14,15619.9,22.325,0,0],[1,2,6,0,0,0,0,0,8,23,6,46619.51,44.65,0,0],[1,2,6,2,2,0,0,0,8,92,23,19945.42,22.325,0,0],[1,2,6,2,2,0,0,0,8,87,14,15619.9,22.325,0,0],[1,2,6,2,2,0,0,0,8,86,14,15619.91,22.325,0,0],[1,2,6,2,2,0,0,0,8,86,14,18743.89,26.79,0,0],[1,2,6,0,2,4,1,0,7,50,3,8599.12,13.395,0,0],[1,2,6,0,2,4,1,0,7,50,3,20064.61,31.255,0,0],[1,2,6,0,2,4,1,0,7,20,7,57327.47,89.3,0,0],[1,2,6,2,2,4,1,0,7,96,41,38218.3,44.65,0,0],[1,2,6,2,2,4,1,0,7,96,41,76436.6,89.3,0,0],[1,2,6,2,0,4,1,0,7,122,54,23599.12,14.885,0,0],[1,2,6,2,2,0,0,0,8,92,23,11967.25,13.395,0,0],[1,2,6,2,0,0,0,0,8,103,55,21915.96,13.395,0,0],[1,2,6,0,0,0,0,0,8,22,44,32610.73,44.65,0,0],[1,2,6,0,2,0,0,0,6,16,1,65103.04,111.625,0,0],[1,2,6,2,2,0,0,0,6,74,14,29696.26,44.65,0,0],[1,2,6,2,2,0,0,0,6,90,14,29696.26,44.65,0,0],[1,2,6,2,2,0,0,0,6,64,14,29696.26,44.65,0,0],[1,2,6,2,2,0,0,0,6,83,14,29696.26,44.65,0,0],[1,2,6,2,2,0,0,0,6,96,14,29696.26,44.65,0,0],[1,2,6,2,2,0,0,0,6,68,14,29696.26,44.65,0,0],[1,2,6,2,2,4,1,0,0,60,23,105528.08,133.95,0,0],[1,2,6,2,2,4,1,0,0,83,23,70352.05,89.3,0,0],[1,2,6,2,2,4,1,0,0,132,17,175880.14,223.25,0,0],[1,2,6,2,2,4,1,0,0,132,16,54712.94,89.3,0,0],[1,2,6,0,2,4,1,0,0,0,7,17198.24,26.79,0,0],[1,2,6,0,2,4,1,0,0,4,7,28663.73,44.65,0,0],[1,2,6,0,2,4,1,0,0,14,7,28663.73,44.65,0,0],[1,2,6,0,2,4,1,0,0,49,7,57327.47,89.3,0,0],[1,2,6,0,2,4,1,0,0,50,3,57327.47,89.3,0,0],[1,2,6,0,2,4,1,0,0,12,7,160516.92,250.04,0,0],[1,2,6,0,2,4,1,0,0,17,7,63060.22,98.23,0,0],[1,2,6,0,2,4,1,0,7,8,7,57327.47,89.3,0,0],[1,2,6,0,2,4,1,0,7,20,7,57327.47,89.3,0,0],[1,2,6,2,0,4,1,0,7,122,30,46902.99,44.65,0,0],[1,2,6,2,0,4,1,0,0,100,22,103355.73,75.905,0,0],[1,2,6,2,2,4,1,0,0,96,23,70352.05,89.3,0,0],[1,2,6,2,2,4,1,0,0,81,23,105528.08,133.95,0,0],[1,2,6,2,2,4,1,0,0,60,23,38693.63,49.115,0,0],[1,2,6,2,2,0,0,0,8,67,23,15956.33,17.86,0,0],[1,2,6,2,2,0,0,0,8,83,14,62479.63,89.3,0,0],[1,2,6,2,2,0,0,0,8,86,14,31239.81,44.65,0,0],[1,2,6,2,2,0,0,0,8,70,14,15619.9,22.325,0,0],[1,2,6,0,0,0,0,0,8,44,10,44216.44,44.65,0,0],[1,2,6,0,2,0,0,0,8,16,1,41092.37,66.975,0,0],[1,2,6,2,2,0,0,0,8,91,23,55847.18,62.51,0,0],[1,2,6,0,0,4,1,0,7,32,10,58630.62,66.975,0,0],[1,2,6,0,0,4,1,0,7,32,10,65152.43,74.425,0,0],[1,2,6,2,2,4,1,0,7,54,41,25481.83,29.77,0,0],[1,2,6,0,0,4,1,0,0,26,8,21715.04,22.325,0,0],[1,2,6,0,2,4,1,0,0,16,7,17198.31,26.79,0,0],[1,2,6,0,2,4,1,0,0,50,3,200647.0,312.55,0,0],[1,2,6,0,2,4,1,0,0,51,3,57327.71,89.3,0,0],[1,2,6,2,2,4,1,0,0,81,23,66838.9,84.835,0,0],[1,2,6,2,2,4,1,0,0,54,23,35178.37,44.65,0,0],[1,2,6,0,2,4,1,0,0,19,7,28663.85,44.65,0,0],[1,2,6,2,2,4,1,0,5,54,41,57679.97,59.54,0,0],[1,2,6,2,2,4,1,0,5,54,14,41657.75,59.54,0,0],[1,2,6,2,2,4,1,0,5,96,14,12495.93,17.86,0,0],[1,2,6,2,2,4,1,0,5,96,14,49983.7,71.44,0,0],[1,2,6,0,0,4,1,0,5,36,46,48139.84,56.563,0,0],[1,2,6,0,0,0,0,0,8,36,10,61903.02,62.51,0,0],[1,2,6,0,0,0,0,0,8,35,10,44216.44,44.65,0,0],[1,2,6,0,0,0,0,0,8,40,10,44216.44,44.65,0,0],[1,2,6,2,2,0,0,0,8,74,14,49983.71,71.44,0,0],[1,1,3,2,2,2,0,1,0,0,0,0.0,0.0,1500000.0,44473.09],[1,1,3,2,2,2,0,1,0,0,0,0.0,0.0,0,0],[1,1,4,2,2,2,0,1,0,0,0,0.0,0.0,1500000.0,43510.09],[1,1,4,2,2,2,0,1,0,0,0,0.0,0.0,0,0],[1,1,5,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,31463.09],[1,1,5,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,2,6,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,17200.09],[1,2,6,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,2,7,2,2,0,0,0,8,0,0,-34498.0,0.0,3500000.0,57650.87],[1,2,7,2,2,0,0,0,8,55,14,6247.96,8.93,0,0],[1,2,7,2,2,0,0,0,8,59,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,68,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,73,14,12495.92,17.86,0,0],[1,2,7,2,2,0,0,0,8,82,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,83,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,86,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,96,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,108,14,6247.96,8.93,0,0],[1,2,7,2,2,0,0,0,8,130,16,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,132,16,9371.94,13.395,0,0],[1,2,7,2,2,0,0,0,8,135,16,3123.98,4.465,0,0],[1,2,7,2,2,0,0,0,8,67,14,3123.98,4.465,0,0],[1,2,7,2,2,0,0,0,8,70,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,131,14,12495.92,17.86,0,0],[1,2,7,2,2,0,0,0,8,87,14,6247.96,8.93,0,0],[1,2,7,0,0,0,0,0,8,44,10,22108.22,22.325,0,0],[1,2,7,0,0,0,0,0,8,41,10,4421.64,4.465,0,0],[1,2,7,0,0,0,0,0,8,40,10,44216.44,44.65,0,0],[1,2,7,0,0,0,0,0,8,35,10,4421.64,4.465,0,0],[1,2,7,0,0,0,0,0,8,33,10,22108.22,22.325,0,0],[1,2,7,2,2,0,0,0,8,55,14,93719.45,133.95,0,0],[1,2,7,2,2,0,0,0,8,67,14,31239.81,44.65,0,0],[1,2,7,2,2,0,0,0,8,54,14,31239.81,44.65,0,0],[1,2,7,2,2,0,0,0,8,86,14,31239.81,44.65,0,0],[1,2,7,0,0,4,1,0,0,26,8,54287.62,55.815,4000000.0,50637.56],[1,2,7,0,2,4,1,0,0,16,7,20064.61,31.255,0,0],[1,2,7,0,2,4,1,0,0,16,7,28665.02,44.652,0,0],[1,2,7,0,2,4,1,0,0,13,7,57327.47,89.3,0,0],[1,2,7,2,2,4,1,0,0,109,23,17588.01,22.325,0,0],[1,2,7,2,2,4,1,0,0,60,23,70352.05,89.3,0,0],[1,2,7,2,2,4,1,0,0,83,23,70352.05,89.3,0,0],[1,2,7,2,2,4,1,0,0,132,17,105528.08,133.95,0,0],[1,2,7,0,0,4,1,0,5,39,46,21218.28,26.79,0,0],[1,2,7,2,2,4,1,0,5,0,0,-9901.0,0.0,0,0],[1,2,7,2,2,0,0,0,8,0,0,-19712.0,0.0,0,0],[1,2,7,0,0,0,0,0,8,46,5,-13542.67,-23.816,0,0],[1,2,7,0,0,0,0,0,8,46,5,-1692.83,-2.977,0,0],[1,2,7,0,0,0,0,0,8,46,5,-1692.83,-2.977,0,0],[1,2,7,2,2,0,0,0,8,70,23,-7979.06,-17.862,0,0],[1,2,7,0,2,4,1,0,0,16,7,85991.21,133.95,0,0],[1,2,7,0,2,4,1,0,0,4,7,42995.6,66.975,0,0],[1,2,7,0,2,4,1,0,0,13,7,57327.47,89.3,0,0],[1,2,7,2,2,4,1,0,0,83,23,35176.16,44.65,0,0],[1,2,7,2,2,4,1,0,0,83,23,91458.02,116.09,0,0],[1,2,7,2,2,4,1,0,0,68,23,70352.32,89.3,0,0],[1,2,7,2,2,4,1,0,0,107,23,14070.46,17.86,0,0],[1,2,7,2,2,0,0,0,8,55,37,519061.6,357.2,0,0],[1,2,7,2,0,4,1,0,0,100,22,30398.83,22.325,0,0],[1,2,7,2,2,4,1,0,0,85,23,17588.08,22.325,0,0],[1,2,7,2,2,4,1,0,0,91,23,35176.16,44.65,0,0],[1,2,7,2,2,4,1,0,0,83,23,70352.32,89.3,0,0],[1,2,7,2,2,4,1,0,0,84,23,17588.08,22.325,0,0],[1,2,7,2,2,4,1,0,0,89,23,17588.08,22.325,0,0],[1,2,7,2,2,4,1,0,0,96,23,35176.16,44.65,0,0],[1,2,7,2,2,4,1,0,0,107,23,17588.08,22.325,0,0],[1,2,7,2,2,4,1,0,0,109,23,35176.16,44.65,0,0],[1,2,7,0,2,4,1,0,0,16,7,28663.51,44.65,0,0],[1,2,7,0,2,4,1,0,0,49,7,57327.02,89.3,0,0],[1,2,7,0,2,4,1,0,0,50,3,57327.02,89.3,0,0],[1,2,7,2,2,0,0,0,8,83,38,15979.6,8.93,0,0],[1,2,7,2,2,0,0,0,6,83,14,31239.81,44.65,0,0],[1,2,7,0,2,0,0,0,6,13,1,27394.92,44.65,0,0],[1,2,7,0,2,0,0,0,6,13,1,109579.67,178.6,0,0],[1,2,7,0,2,0,0,0,6,16,1,27394.91,44.65,0,0],[1,2,7,0,0,0,0,0,6,40,10,44216.44,44.65,0,0],[1,2,7,0,0,0,0,0,8,35,10,44216.44,44.65,0,0],[1,2,7,0,0,0,0,0,8,40,10,88432.89,89.3,0,0],[1,2,7,0,0,0,0,0,8,41,10,44216.44,44.65,0,0],[1,2,7,0,0,0,0,0,8,44,10,44216.44,44.65,0,0],[1,2,7,2,2,0,0,0,8,83,14,62479.63,89.3,0,0],[1,2,7,2,2,0,0,0,8,54,14,31239.81,44.65,0,0],[1,2,7,2,2,0,0,0,8,55,14,31239.81,44.65,0,0],[1,2,7,2,2,0,0,0,8,86,14,31239.81,44.65,0,0],[1,2,7,2,0,0,0,0,8,104,40,31239.81,22.325,0,0],[1,2,7,2,2,0,0,0,8,90,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,70,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,71,14,15619.9,22.325,0,0],[1,2,7,2,2,4,1,0,0,83,23,70352.05,89.3,0,0],[1,2,7,2,2,4,1,0,0,132,17,175880.14,223.25,0,0],[1,2,7,0,2,4,1,0,0,28,7,28663.69,44.65,0,0],[1,2,7,0,2,4,1,0,0,16,7,85991.07,133.95,0,0],[1,2,7,2,2,0,0,0,8,54,14,15619.9,22.325,0,0],[1,2,7,2,2,0,0,0,8,135,16,6247.96,8.93,0,0],[1,2,7,2,2,0,0,0,8,64,14,31239.81,44.65,0,0],[1,2,7,2,2,0,0,0,8,67,14,9371.94,13.395,0,0],[1,2,7,2,2,0,0,0,8,74,14,46859.72,66.975,0,0],[1,2,7,2,2,0,0,0,8,81,23,15956.33,17.86,0,0],[1,2,7,2,2,0,0,0,8,60,23,19945.42,22.325,0,0],[1,2,7,2,2,0,0,0,8,131,14,18743.89,26.79,0,0],[1,2,7,2,2,0,0,0,8,0,0,-34076.0,0.0,0,0],[1,2,7,2,2,0,0,0,8,83,38,383528.85,254.505,0,0],[1,2,7,2,2,0,0,0,8,83,38,53828.61,35.72,0,0],[1,2,7,0,2,4,1,0,0,20,7,286637.37,446.5,0,0],[1,2,7,0,2,4,1,0,0,13,7,57327.47,89.3,0,0],[1,2,7,0,2,4,1,0,0,50,3,57327.47,89.3,0,0],[1,2,7,2,2,4,1,0,0,85,23,35176.02,44.65,0,0],[1,2,7,2,2,4,1,0,0,75,23,70352.05,89.3,0,0],[1,2,7,2,2,4,1,0,0,132,17,105528.08,133.95,0,0],[1,2,7,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,17200.09],[1,2,7,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,2,8,0,2,4,1,0,7,20,7,50205.08,75.905,4000000.0,103638.56],[1,2,8,0,2,4,1,0,7,0,32,43464.2,59.54,0,0],[1,2,8,0,2,4,1,0,7,13,7,29532.4,44.65,0,0],[1,2,8,2,0,4,1,0,7,120,54,47780.85,29.77,0,0],[1,2,8,2,0,4,1,0,7,122,30,47775.5,44.65,0,0],[1,2,8,0,2,4,1,0,7,15,7,29532.4,44.65,0,0],[1,2,8,2,0,0,0,0,8,122,53,14519.15,18.605,3500000.0,76637.87],[1,2,8,2,0,0,0,0,8,122,54,23790.32,26.79,0,0],[1,2,8,2,2,0,0,0,8,83,14,31239.81,44.65,0,0],[1,2,8,0,2,0,0,0,8,16,1,32873.9,53.58,0,0],[1,2,8,2,0,0,0,0,8,110,30,26433.69,22.325,0,0],[1,2,8,2,0,0,0,0,8,124,53,90595.47,58.045,0,0],[1,2,8,0,2,4,1,0,0,16,7,31530.11,49.115,0,0],[1,2,8,0,2,4,1,0,0,16,7,54461.1,84.835,0,0],[1,2,8,2,2,4,1,0,0,74,23,21105.61,26.79,0,0],[1,2,8,2,2,4,1,0,0,85,23,17588.01,22.325,0,0],[1,2,8,2,2,4,1,0,0,60,23,17588.01,22.325,0,0],[1,2,8,2,2,4,1,0,0,132,17,70352.05,89.3,0,0],[1,2,8,2,2,0,0,0,8,0,0,-44951.0,0.0,0,0],[1,2,8,1,1,4,1,0,0,136,39,33352.58,26.79,0,0],[1,2,8,2,2,4,1,0,0,54,23,17588.01,22.325,0,0],[1,2,8,2,0,4,1,0,0,125,30,46902.94,44.65,0,0],[1,2,8,0,2,4,1,0,0,0,7,28663.73,44.65,0,0],[1,2,8,0,2,4,1,0,0,50,3,57327.47,89.3,0,0],[1,2,8,2,2,4,1,0,0,132,17,70352.05,89.3,0,0],[1,2,8,2,0,4,1,0,0,122,30,70354.42,66.975,0,0],[1,2,8,0,0,4,1,0,0,43,47,31052.37,22.325,0,0],[1,2,8,0,0,4,1,0,0,40,47,20703.9,14.885,0,0],[1,2,8,0,0,4,1,0,0,35,47,31052.37,22.325,0,0],[1,2,8,2,2,4,1,0,0,88,23,17588.01,22.325,0,0],[1,2,8,2,2,0,0,0,8,55,37,285483.88,196.46,0,0],[1,2,8,2,0,0,0,0,8,110,30,22108.17,17.86,0,0],[1,2,8,2,2,0,0,0,8,83,38,134571.52,89.3,0,0],[1,2,8,2,2,0,0,0,8,83,14,249918.55,357.2,0,0],[1,2,8,2,2,0,0,0,8,55,14,93719.45,133.95,0,0],[1,2,8,2,2,0,0,0,8,70,14,62479.63,89.3,0,0],[1,2,8,2,2,0,0,0,8,54,14,18743.89,26.79,0,0],[1,2,8,2,2,0,0,0,8,54,14,74975.56,107.16,0,0],[1,2,8,2,2,0,0,0,8,86,14,31239.81,44.65,0,0],[1,2,8,2,2,0,0,0,8,74,14,93719.45,133.95,0,0],[1,2,8,2,2,0,0,0,8,135,16,31239.81,44.65,0,0],[1,2,8,2,2,0,0,0,8,132,16,31239.81,44.65,0,0],[1,2,8,2,2,0,0,0,8,131,14,31239.81,44.65,0,0],[1,2,8,2,2,0,0,0,8,71,14,31239.81,44.65,0,0],[1,2,8,2,2,0,0,0,8,91,23,19945.42,22.325,0,0],[1,2,8,0,0,0,0,0,8,41,10,88432.71,89.3,0,0],[1,2,8,0,0,0,0,0,8,44,10,44216.35,44.65,0,0],[1,2,8,0,0,0,0,0,8,40,10,66324.53,66.975,0,0],[1,2,8,2,2,4,1,0,5,132,16,93719.45,133.95,0,0],[1,2,8,2,2,4,1,0,5,135,16,62479.63,89.3,0,0],[1,2,8,2,2,4,1,0,5,96,14,93719.45,133.95,0,0],[1,2,8,2,2,0,0,0,8,0,0,-95252.0,0.0,0,0],[1,2,8,2,2,0,0,0,8,83,38,336428.82,223.25,0,0],[1,2,8,2,2,4,1,0,0,74,23,36911.03,44.65,0,0],[1,2,8,2,2,4,1,0,0,83,23,147644.15,178.6,0,0],[1,2,8,2,2,4,1,0,0,132,17,110733.11,133.95,0,0],[1,2,8,2,2,4,1,0,0,135,17,36911.03,44.65,0,0],[1,2,8,2,0,4,1,0,0,122,30,73613.02,66.975,0,0],[1,2,8,2,0,4,1,0,0,116,30,73613.02,66.975,0,0],[1,2,8,0,2,4,1,0,0,16,7,23972.94,35.72,0,0],[1,2,8,0,2,4,1,0,0,50,3,59932.35,89.3,0,0],[1,2,8,0,2,4,1,0,0,48,3,14983.08,22.325,0,0],[1,2,8,0,0,4,1,0,0,43,10,16329.29,17.86,0,0],[1,2,8,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,34867.09],[1,2,8,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,3,9,2,2,0,0,0,6,83,14,30153.03,44.65,3500000.0,57739.87],[1,3,9,0,2,0,0,0,6,1,1,2603.94,4.465,0,0],[1,3,9,0,2,0,0,0,6,1,1,36455.21,62.51,0,0],[1,3,9,0,2,0,0,0,6,6,1,26039.43,44.65,0,0],[1,3,9,0,2,0,0,0,6,17,1,26039.43,44.65,0,0],[1,3,9,0,2,0,0,0,6,20,1,26039.43,44.65,0,0],[1,3,9,0,2,0,0,0,6,15,1,13019.71,22.325,0,0],[1,3,9,0,0,0,0,0,6,40,10,42942.58,44.65,0,0],[1,3,9,0,0,0,0,0,6,39,10,42942.58,44.65,0,0],[1,3,9,0,0,0,0,0,6,35,10,42942.58,44.65,0,0],[1,3,9,0,0,0,0,0,6,44,10,42942.58,44.65,0,0],[1,3,9,2,2,4,1,0,0,60,23,36911.03,44.65,4000000.0,50409.56],[1,3,9,2,2,4,1,0,0,132,17,92277.59,111.625,0,0],[1,3,9,2,2,4,1,0,0,89,23,30760.57,37.21,0,0],[1,3,9,0,2,4,1,0,0,20,7,59932.35,89.3,0,0],[1,3,9,2,2,0,0,0,8,0,0,-61190.0,0.0,0,0],[1,3,9,2,2,0,0,0,8,0,0,-17462.0,0.0,0,0],[1,3,9,2,2,0,0,0,8,83,38,47100.03,31.255,0,0],[1,3,9,2,2,0,0,0,8,129,23,62719.94,66.975,0,0],[1,3,9,2,2,0,0,0,8,82,14,16340.82,22.325,0,0],[1,3,9,0,2,0,0,0,8,2,1,14178.07,22.325,0,0],[1,3,9,0,2,0,0,0,8,8,1,14178.07,22.325,0,0],[1,3,9,0,2,0,0,0,8,13,1,14178.07,22.325,0,0],[1,3,9,0,2,0,0,0,8,3,1,11342.45,17.86,0,0],[1,3,9,0,2,0,0,0,8,51,2,11342.45,17.86,0,0],[1,3,9,2,2,4,1,0,5,0,0,-12606.0,0.0,0,0],[1,3,9,2,0,0,0,0,6,65,28,15486.76,13.395,0,0],[1,3,9,2,2,0,0,0,6,88,23,62133.51,71.44,0,0],[1,3,9,2,0,0,0,0,6,110,30,41298.03,35.72,0,0],[1,3,9,2,0,0,0,0,6,126,30,36135.78,31.255,0,0],[1,3,9,2,0,0,0,0,6,101,20,32620.03,26.79,0,0],[1,3,9,2,0,0,0,0,6,101,20,47123.11,38.701,0,0],[1,3,9,2,0,0,0,0,6,102,26,28096.45,22.325,0,0],[1,3,9,0,0,0,0,0,6,44,10,214712.92,223.25,0,0],[1,3,9,0,2,0,0,0,6,15,1,78118.3,133.95,0,0],[1,3,9,2,2,4,1,0,0,68,23,47984.35,58.045,0,0],[1,3,9,2,2,4,1,0,0,132,17,184555.19,223.25,0,0],[1,3,9,2,0,4,1,0,0,122,30,245376.75,223.25,0,0],[1,3,9,0,2,4,1,0,0,4,7,29966.17,44.65,0,0],[1,3,9,0,2,4,1,0,0,13,7,59932.35,89.3,0,0],[1,3,9,0,2,4,1,0,0,51,3,35959.41,53.58,0,0],[1,3,9,0,0,4,1,0,0,42,10,48987.87,53.58,0,0],[1,3,9,2,0,0,0,0,8,61,50,62807.07,29.77,0,0],[1,3,9,0,0,0,0,0,8,31,10,26915.51,26.047,0,0],[1,3,9,2,2,0,0,0,8,86,23,62719.94,66.975,0,0],[1,3,9,2,2,0,0,0,8,85,14,16340.82,22.325,0,0],[1,3,9,2,2,0,0,0,8,93,23,12543.98,13.395,0,0],[1,3,9,2,2,0,0,0,8,94,23,16725.31,17.86,0,0],[1,3,9,2,2,0,0,0,8,84,14,9804.49,13.395,0,0],[1,3,9,2,2,0,0,0,8,107,23,20906.64,22.325,0,0],[1,3,9,2,2,0,0,0,8,109,23,20906.64,22.325,0,0],[1,3,9,2,2,0,0,0,8,86,14,32681.65,44.65,0,0],[1,3,9,2,2,0,0,0,8,130,16,16340.82,22.325,0,0],[1,3,9,0,0,4,1,0,0,26,8,13809.92,13.395,0,0],[1,3,9,2,2,4,1,0,0,60,23,73822.07,89.3,0,0],[1,3,9,2,2,4,1,0,0,91,23,36911.03,44.65,0,0],[1,3,9,2,2,4,1,0,0,132,16,57327.47,89.3,0,0],[1,3,9,2,2,4,1,0,0,68,14,20064.61,31.255,0,0],[1,3,9,0,2,4,1,0,0,51,3,29966.17,44.65,0,0],[1,3,9,0,2,4,1,0,0,19,7,29966.17,44.65,0,0],[1,3,9,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,17124.09],[1,3,9,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,3,10,2,2,0,0,0,8,93,23,26529.81,26.79,3500000.0,65899.87],[1,3,10,2,2,0,0,0,8,129,23,54789.83,66.975,0,0],[1,3,10,2,2,4,1,0,0,68,23,56671.43,66.975,4000000.0,50865.56],[1,3,10,2,2,4,1,0,0,89,23,18890.47,22.325,0,0],[1,3,10,2,2,4,1,0,0,132,17,188904.77,223.25,0,0],[1,3,10,2,2,4,1,0,0,132,17,40931.2,48.373,0,0],[1,3,10,2,2,4,1,0,0,132,16,29530.15,44.652,0,0],[1,3,10,2,0,4,1,0,0,122,30,99880.88,89.3,0,0],[1,3,10,0,2,4,1,0,0,13,7,61662.63,89.3,0,0],[1,3,10,0,2,4,1,0,0,50,3,154156.58,223.25,0,0],[1,3,10,0,2,4,1,0,0,51,3,30831.31,44.65,0,0],[1,3,10,2,2,0,0,0,8,107,23,23656.3,26.047,0,0],[1,3,10,2,2,0,0,0,8,132,17,16220.73,17.86,0,0],[1,3,10,2,0,0,0,0,8,122,30,24674.2,20.839,0,0],[1,3,10,2,0,0,0,0,8,122,30,4405.81,3.721,0,0],[1,3,10,2,0,0,0,0,8,122,30,10573.47,8.93,0,0],[1,3,10,2,2,4,1,0,5,0,0,-19469.0,0.0,0,0],[1,3,10,2,0,0,0,0,6,65,28,22346.87,17.86,0,0],[1,3,10,2,0,0,0,0,8,61,50,64088.85,29.77,0,0],[1,3,10,0,0,0,0,0,8,31,10,38833.49,35.72,0,0],[1,3,10,2,2,0,0,0,8,86,14,69208.21,89.3,0,0],[1,3,10,2,2,0,0,0,8,129,23,43831.86,53.58,0,0],[1,3,10,0,2,4,1,0,5,20,7,72091.89,89.3,0,0],[1,3,10,0,2,4,1,0,5,50,3,108137.83,133.95,0,0],[1,3,10,0,2,4,1,0,5,50,3,72091.89,89.3,0,0],[1,3,10,0,2,4,1,0,5,51,3,18022.97,22.325,0,0],[1,3,10,2,2,0,0,0,8,93,23,13546.51,13.395,0,0],[1,3,10,2,2,0,0,0,8,93,51,15315.18,11.908,0,0],[1,3,10,2,2,4,1,0,0,90,23,15112.23,17.86,0,0],[1,3,10,2,2,4,1,0,0,74,23,37780.59,44.65,0,0],[1,3,10,2,2,4,1,0,0,83,23,37780.59,44.65,0,0],[1,3,10,2,2,4,1,0,0,91,23,11334.17,13.395,0,0],[1,3,10,2,2,4,1,0,0,96,23,30224.47,35.72,0,0],[1,3,10,2,2,4,1,0,0,130,17,26446.41,31.255,0,0],[1,3,10,2,2,4,1,0,0,135,17,56670.89,66.975,0,0],[1,3,10,2,2,4,1,0,0,132,16,14764.41,22.325,0,0],[1,3,10,0,2,4,1,0,0,4,7,15415.63,22.325,0,0],[1,3,10,0,2,4,1,0,0,28,7,9249.38,13.395,0,0],[1,3,10,0,0,4,1,0,0,43,10,37519.12,40.185,0,0],[1,3,10,0,2,4,1,0,0,50,2,17082.62,29.77,0,0],[1,3,10,2,0,4,1,0,0,122,30,29133.04,26.047,0,0],[1,3,10,0,2,4,1,0,0,15,7,55503.68,80.37,0,0],[1,3,10,0,2,4,1,0,0,50,3,67837.83,98.23,0,0],[1,3,10,2,2,4,1,0,0,132,17,77175.73,89.3,0,0],[1,3,10,2,2,0,0,0,8,89,14,81704.14,111.625,0,0],[1,3,10,2,2,0,0,0,8,74,14,32681.65,44.65,0,0],[1,3,10,2,0,0,0,0,8,99,27,55510.75,49.115,0,0],[1,3,10,2,2,0,0,0,8,93,23,41813.29,44.65,0,0],[1,3,10,0,0,0,0,0,8,40,10,115347.02,111.625,0,0],[1,3,10,0,0,0,0,0,8,41,10,115347.02,111.625,0,0],[1,3,10,2,0,0,0,0,8,123,30,138176.12,111.625,0,0],[1,3,10,2,2,0,0,0,8,73,14,13072.66,17.86,0,0],[1,3,10,2,2,0,0,0,8,74,14,32681.65,44.65,0,0],[1,3,10,2,2,0,0,0,8,89,14,16340.82,22.325,0,0],[1,3,10,0,0,0,0,0,8,40,10,32297.16,31.255,0,0],[1,3,10,2,2,4,1,0,4,86,14,36912.69,55.815,0,0],[1,3,10,2,0,4,1,0,4,123,43,59713.72,49.115,0,0],[1,3,10,2,0,4,1,0,4,123,43,7238.84,5.954,0,0],[1,3,10,2,0,4,1,0,4,123,43,7238.84,5.954,0,0],[1,3,10,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,17276.09],[1,3,10,2,2,3,0,0,0,0,0,0.0,0.0,0,0],[1,3,11,2,2,0,0,0,8,0,0,-89595.66,0.0,3500000.0,0],[1,3,11,2,2,0,0,0,8,0,0,-13909.0,0.0,0,0],[1,3,11,2,0,0,0,0,8,99,27,126160.8,111.625,0,0],[1,3,11,2,0,0,0,0,8,61,50,27683.28,13.395,0,0],[1,3,11,2,0,0,0,0,8,61,50,9227.76,4.465,0,0],[1,3,11,2,0,0,0,0,8,61,50,15380.29,7.442,0,0],[1,3,11,2,2,0,0,0,8,75,14,45754.31,62.51,0,0],[1,3,11,2,2,0,0,0,8,70,14,65363.31,89.3,0,0],[1,3,11,2,0,0,0,0,8,123,30,16581.13,13.395,0,0],[1,3,11,0,2,0,0,0,8,13,1,42534.21,66.975,0,0],[1,3,11,2,0,0,0,0,8,52,24,55510.75,49.115,0,0],[1,3,11,2,0,0,0,0,8,116,30,93959.76,75.905,0,0],[1,3,11,2,2,0,0,0,8,130,16,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,132,16,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,135,16,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,74,14,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,64,14,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,131,14,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,82,14,16340.82,22.325,0,0],[1,3,11,2,2,0,0,0,8,94,23,2948.08,2.977,0,0],[1,3,11,2,2,0,0,0,8,89,14,51906.16,66.975,0,0],[1,3,11,2,2,0,0,0,8,90,14,34604.1,44.65,0,0],[1,3,11,0,0,0,0,0,8,30,10,48541.87,44.65,0,0],[1,3,11,2,2,0,0,0,8,74,14,13841.64,17.86,0,0],[1,3,11,2,2,0,0,0,8,74,14,55366.57,71.44,0,0],[1,3,11,0,2,0,0,0,8,9,7,72091.89,89.3,0,0],[1,3,11,2,2,0,0,0,8,54,14,34604.1,44.65,0,0],[1,3,11,2,2,0,0,0,8,85,23,88432.71,89.3,0,0],[1,3,11,2,2,0,0,0,8,0,0,-27416.85,0.0,0,0],[1,3,11,2,2,0,0,0,8,0,0,-27820.0,0.0,0,0],[1,3,11,2,2,0,0,0,8,129,23,36526.55,44.65,0,0],[1,3,11,2,2,0,0,0,8,83,38,47100.03,31.255,0,0],[1,3,11,2,2,0,0,0,8,129,23,9132.04,11.163,0,0],[1,3,11,2,0,0,0,0,8,99,27,52867.38,44.65,0,0],[1,3,11,2,2,0,0,0,8,88,14,34604.1,44.65,0,0],[1,3,11,2,2,0,0,0,8,67,14,17302.05,22.325,0,0],[1,3,11,2,2,0,0,0,8,86,14,17302.05,22.325,0,0],[1,3,11,2,2,4,1,0,0,60,23,78166.79,89.3,4000000.0,0],[1,3,11,2,2,4,1,0,0,74,23,39083.39,44.65,0,0],[1,3,11,2,2,4,1,0,0,89,23,35175.05,40.185,0,0],[1,3,11,2,2,4,1,0,0,89,23,3908.34,4.465,0,0],[1,3,11,2,2,4,1,0,0,135,17,40385.88,44.65,0,0],[1,3,11,0,2,4,1,0,0,13,7,95103.16,133.95,0,0],[1,3,11,0,2,4,1,0,0,14,7,22190.73,31.255,0,0],[1,3,11,0,2,4,1,0,0,51,3,41211.36,58.045,0,0],[1,3,11,0,0,4,1,0,0,35,10,42995.58,44.65,0,0],[1,3,11,2,2,0,0,0,8,131,14,17302.05,22.325,0,0],[1,3,11,2,2,0,0,0,8,68,14,17302.05,22.325,0,0],[1,3,11,2,2,0,0,0,8,54,14,34604.1,44.65,0,0],[1,3,11,2,2,0,0,0,8,96,41,142741.94,133.95,0,0],[1,3,11,2,2,0,0,0,8,0,0,-65067.0,0.0,0,0],[1,3,11,2,2,3,0,0,0,0,0,0.0,0.0,1500000.0,0],[1,3,11,2,2,3,0,0,0,0,0,0.0,0.0,0,0]],"tg":["Harmeet Singh","Mistry Mohd Reyan Dar","Nisar Ahmad Itoo"],"ta":["Anantnag","Awantipora","Baramulla","Bijbehara","Dailgam","Doodhpatri","Dooru","Handwara","Jammu","Kathua","Katra","Khandaypora","Kokernag","Kp Road","Kulgam","Kupwara","Lalchowk","Manpur","Mansar","Mattan","Pahalgam","Pampore","Phalgam","Poonch","Pulwama","Qazigund","Rajouri","Reasi","Sallar","Sangam","Shopain","Sonmarg","Sopore","Srigufwara","Udhampur","Wanpoh"],"tr":["Jammu & Srinagar"],"ty":["2025-26"],"t":[[0,1,0,0,34,0,2],[0,1,1,0,9,0,0],[0,2,1,0,26,0,7],[0,2,1,0,26,0,0],[0,2,1,0,23,0,0],[0,2,1,0,23,0,0],[0,2,1,0,23,0,0],[0,2,1,0,9,0,0],[0,2,0,0,10,0,0],[0,2,1,0,8,0,0],[0,3,1,0,34,0,1],[0,4,1,0,26,0,2],[0,4,0,0,9,0,0],[0,5,0,0,10,0,1],[0,6,0,0,10,0,2],[0,6,0,0,9,0,0],[0,7,0,0,10,0,2],[0,7,0,0,9,0,0],[0,8,0,0,10,0,2],[0,8,0,0,9,0,0],[0,9,0,0,10,0,3],[0,9,1,0,17,0,0],[0,9,0,0,34,0,0],[0,9,0,0,27,0,0],[0,10,0,0,34,0,2],[0,10,0,0,18,0,0],[0,1,0,1,32,0,1],[0,2,0,1,32,0,2],[0,2,1,1,31,0,0],[0,3,0,1,32,0,3],[0,3,1,1,32,0,0],[0,3,1,1,2,0,0],[0,3,1,1,2,0,0],[0,4,1,1,2,0,5],[0,4,1,1,20,0,0],[0,4,0,1,5,0,0],[0,4,0,1,32,0,0],[0,4,1,1,15,0,0],[0,4,1,1,32,0,0],[0,4,0,1,2,0,0],[0,4,1,1,7,0,0],[0,0,0,2,0,0,13],[0,0,0,2,0,0,0],[0,0,0,2,35,0,0],[0,0,0,2,3,0,0],[0,0,1,2,13,0,0],[0,0,0,2,4,0,0],[0,0,0,2,14,0,0],[0,0,0,2,0,0,0],[0,0,0,2,4,0,0],[0,0,0,2,3,0,0],[0,0,0,2,14,0,0],[0,0,0,2,30,0,0],[0,0,0,2,4,0,0],[0,0,0,2,14,0,0],[0,0,0,2,0,0,0],[0,0,1,2,0,0,0],[0,0,0,2,0,0,0],[0,0,0,2,0,0,0],[0,0,0,2,25,0,0],[0,0,0,2,0,0,0],[0,0,0,2,0,0,0],[0,0,0,2,14,0,0],[0,0,0,2,16,0,0],[0,1,0,2,0,0,13],[0,1,0,2,14,0,0],[0,1,0,2,15,0,0],[0,1,0,2,0,0,0],[0,1,0,2,4,0,0],[0,1,0,2,3,0,0],[0,1,0,2,14,0,0],[0,1,0,2,4,0,0],[0,1,0,2,35,0,0],[0,1,0,2,19,0,0],[0,1,0,2,0,0,0],[0,1,0,2,3,0,0],[0,1,0,2,14,0,0],[0,1,0,2,2,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,1,0,2,0,0,0],[0,2,0,2,12,0,13],[0,2,0,2,3,0,0],[0,2,0,2,0,0,0],[0,2,0,2,14,0,0],[0,2,0,2,13,0,0],[0,2,0,2,0,0,0],[0,2,1,2,3,0,0],[0,2,0,2,24,0,0],[0,2,0,2,3,0,0],[0,2,0,2,0,0,0],[0,2,0,2,4,0,0],[0,2,0,2,14,0,0],[0,2,0,2,0,0,0],[0,2,0,2,0,0,0],[0,2,0,2,0,0,0],[0,2,0,2,0,0,0],[0,2,0,2,0,0,0],[0,2,1,2,0,0,0],[0,2,0,2,13,0,0],[0,2,0,2,0,0,0],[0,2,0,2,30,0,0],[0,2,0,2,13,0,0],[0,2,1,2,30,0,0],[0,3,0,2,14,0,16],[0,3,0,2,13,0,0],[0,3,0,2,4,0,0],[0,3,1,2,32,0,0],[0,3,0,2,19,0,0],[0,3,0,2,30,0,0],[0,3,0,2,16,0,0],[0,3,1,2,3,0,0],[0,3,0,2,0,0,0],[0,3,0,2,19,0,0],[0,3,0,2,0,0,0],[0,3,0,2,6,0,0],[0,3,0,2,14,0,0],[0,3,0,2,0,0,0],[0,3,0,2,14,0,0],[0,3,0,2,4,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,3,1,2,2,0,0],[0,3,0,2,0,0,0],[0,3,0,2,14,0,0],[0,3,0,2,0,0,0],[0,3,1,2,0,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,3,0,2,0,0,0],[0,4,0,2,16,0,12],[0,4,0,2,29,0,0],[0,4,0,2,0,0,0],[0,4,1,2,14,0,0],[0,4,0,2,0,0,0],[0,4,1,2,4,0,0],[0,4,1,2,2,0,0],[0,4,0,2,35,0,0],[0,4,0,2,14,0,0],[0,4,0,2,13,0,0],[0,4,1,2,4,0,0],[0,4,0,2,3,0,0],[0,4,0,2,0,0,0],[0,4,0,2,3,0,0],[0,4,1,2,0,0,0],[0,4,1,2,15,0,0],[0,4,0,2,4,0,0],[0,4,1,2,0,0,0],[0,4,0,2,0,0,0],[0,4,0,2,0,0,0],[0,4,0,2,0,0,0],[0,5,0,2,0,0,14],[0,5,0,2,25,0,0],[0,5,0,2,30,0,0],[0,5,0,2,0,0,0],[0,5,0,2,19,0,0],[0,5,0,2,0,0,0],[0,5,1,2,15,0,0],[0,5,1,2,14,0,0],[0,5,0,2,21,0,0],[0,5,0,2,0,0,0],[0,5,0,2,14,0,0],[0,5,0,2,15,0,0],[0,5,0,2,3,0,0],[0,5,0,2,0,0,0],[0,5,0,2,0,0,0],[0,5,0,2,0,0,0],[0,5,0,2,13,0,0],[0,5,1,2,2,0,0],[0,5,1,2,0,0,0],[0,5,0,2,29,0,0],[0,5,0,2,0,0,0],[0,5,0,2,32,0,0],[0,5,0,2,30,0,0],[0,6,0,2,0,0,11],[0,6,0,2,3,0,0],[0,6,0,2,30,0,0],[0,6,0,2,14,0,0],[0,6,0,2,0,0,0],[0,6,1,2,30,0,0],[0,6,1,2,28,0,0],[0,6,1,2,8,0,0],[0,6,1,2,10,0,0],[0,6,0,2,0,0,0],[0,6,0,2,14,0,0],[0,6,0,2,0,0,0],[0,6,0,2,0,0,0],[0,6,0,2,0,0,0],[0,6,1,2,14,0,0],[0,6,1,2,22,0,0],[0,6,1,2,8,0,0],[0,6,0,2,0,0,0],[0,7,0,2,13,0,12],[0,7,0,2,0,0,0],[0,7,0,2,3,0,0],[0,7,0,2,14,0,0],[0,7,0,2,0,0,0],[0,7,0,2,11,0,0],[0,7,0,2,13,0,0],[0,7,0,2,19,0,0],[0,7,0,2,14,0,0],[0,7,0,2,0,0,0],[0,7,1,2,14,0,0],[0,7,1,2,30,0,0],[0,7,0,2,0,0,0],[0,7,0,2,0,0,0],[0,7,0,2,0,0,0],[0,7,0,2,0,0,0],[0,7,0,2,0,0,0],[0,7,1,2,1,0,0],[0,7,1,2,0,0,0],[0,8,0,2,0,0,16],[0,8,0,2,3,0,0],[0,8,0,2,30,0,0],[0,8,1,2,8,0,0],[0,8,1,2,8,0,0],[0,8,1,2,8,0,0],[0,8,1,2,8,0,0],[0,8,0,2,0,0,0],[0,8,0,2,14,0,0],[0,8,0,2,24,0,0],[0,8,0,2,30,0,0],[0,8,0,2,14,0,0],[0,8,0,2,25,0,0],[0,8,0,2,3,0,0],[0,8,0,2,0,0,0],[0,8,0,2,25,0,0],[0,8,0,2,0,0,0],[0,8,0,2,14,0,0],[0,8,0,2,0,0,0],[0,8,0,2,0,0,0],[0,8,0,2,14,0,0],[0,8,0,2,0,0,0],[0,8,0,2,0,0,0],[0,8,0,2,0,0,0],[0,9,0,2,0,0,9],[0,9,1,2,0,0,0],[0,9,0,2,14,0,0],[0,9,0,2,22,0,0],[0,9,0,2,16,0,0],[0,9,0,2,14,0,0],[0,9,0,2,0,0,0],[0,9,0,2,14,0,0],[0,9,0,2,22,0,0],[0,9,1,2,19,0,0],[0,9,0,2,0,0,0],[0,9,0,2,0,0,0],[0,9,0,2,0,0,0],[0,9,0,2,3,0,0],[0,9,0,2,0,0,0],[0,9,0,2,0,0,0],[0,10,0,2,1,0,11],[0,10,0,2,33,0,0],[0,10,0,2,0,0,0],[0,10,0,2,14,0,0],[0,10,0,2,3,0,0],[0,10,1,2,8,0,0],[0,10,1,2,8,0,0],[0,10,0,2,3,0,0],[0,10,0,2,0,0,0],[0,10,0,2,14,0,0],[0,10,0,2,22,0,0],[0,10,0,2,14,0,0],[0,10,0,2,22,0,0],[0,10,0,2,16,0,0],[0,10,0,2,0,0,0],[0,10,0,2,0,0,0],[0,10,1,2,34,0,0],[0,10,0,2,29,0,0],[0,10,0,2,0,0,0],[0,10,0,2,0,0,0],[0,11,0,2,0,0,11],[0,11,0,2,14,0,0],[0,11,0,2,0,0,0],[0,11,0,2,4,0,0],[0,11,0,2,3,0,0],[0,11,0,2,16,0,0],[0,11,0,2,14,0,0],[0,11,0,2,0,0,0],[0,11,0,2,1,0,0],[0,11,0,2,0,0,0],[0,11,0,2,3,0,0],[0,11,0,2,0,0,0],[0,11,0,2,13,0,0],[0,11,0,2,0,0,0],[0,11,0,2,0,0,0],[0,11,0,2,0,0,0],[0,11,0,2,0,0,0],[0,11,0,2,16,0,0],[0,11,0,2,0,0,0]],"lf":["Direct Call","Export","Indiamart","Website (Archer)","Website Eurobond"],"pt":["Harmeet Singh","Nisar Ahmad Itoo"],"est":["Assam","JAMMU KASHMIR","Jammu & Kashmir","Ladakh","Sambha J & K","Uttar Pradesh"],"ear":["Akhnoor","Anantnag","Baramulla","Baraut","Basholi","Bijbiara","Billawar","Budgam","Choglamsar","Doda","Guwahati","Handwara","Hiranagar","J&K","JAMMU","JAMMU KASHMIR","Jammu","Jammu & Kashmi","Jammu & Kashmir","Kargil","Kashmir","Kathua","Kathua. D","Katra","Kud","Kulgam","Kupwara","Ladakh","Leh","Patnitop","Poonch","Pulwama","Qaimoh","Qazigund","Rajouri","Ramban","Reasi","Samba","Sambha J & K","Sopore","Srinagar","Trehgam","Udhampur","Uhampur","Vijay Pore","Vijaypur","jammu"],"eq_r":[[0,2,1,0.0,0,2,40,"Ahmad"],[0,2,1,0.0,0,2,40,"Sayaan Collection"],[0,2,0,0.0,0,2,16,"Rakesh Kumar"],[0,4,1,0.0,0,0,18,"Manhas"],[0,4,1,0.0,0,0,0,"waniamin"],[0,2,1,0.0,0,2,40,"Mustok Ahamad"],[0,2,0,0.0,0,2,16,"Thakur Jammu"],[0,4,0,0.0,0,0,18,"Name Lakhvir"],[0,2,1,0.0,0,2,40,"Global Edu Connect"],[0,2,1,0.0,0,2,40,"Saqlain"],[0,0,0,0.0,0,0,14,"SUKHDEV"],[0,2,1,0.0,0,2,40,"Abdul Salam"],[0,2,0,0.0,0,2,16,"Rakesh Bakshi"],[0,2,0,0.0,0,2,16,"Mukesh"],[0,2,0,0.0,0,2,16,"Rajkumar"],[1,2,0,0.0,0,2,23,"Vaishno Fabrication"],[1,2,1,0.0,0,2,40,"Umar"],[1,2,1,0.0,0,2,40,"Er Aijaz"],[1,2,1,0.0,0,2,29,"Md Cafe Restaurant"],[1,2,1,0.0,0,2,40,"Age Constructions Private Limited"],[1,2,0,0.0,0,2,16,"Mitu Gupta"],[1,2,0,0.0,0,2,16,"Northern Enterprises"],[1,2,1,0.0,0,2,40,"Friends Cable"],[1,2,0,0.0,0,2,44,"Dinesh Kala"],[1,2,0,0.0,0,2,45,"Satyam Aluminium & Steel Fabrication"],[1,2,1,0.0,0,2,40,"Muttu Traders"],[1,2,1,0.0,0,2,40,"Javeed Ahmad Mir"],[1,2,1,0.0,0,2,30,"madina Trader"],[1,2,1,0.0,0,2,16,"House"],[1,2,0,0.0,0,2,16,"S.V. Traders"],[1,0,0,0.0,0,0,22,"Mr. Aryan -"],[2,2,0,0.0,0,2,21,"Customers"],[2,2,1,0.0,0,2,40,"Syeed"],[2,2,1,0.0,0,2,40,"Dar Alumunium & Glass Works"],[2,2,1,0.0,0,2,0,"Chenab Card House"],[2,2,0,0.0,0,4,38,"Royal aluminium Samba"],[2,2,0,0.0,0,2,16,"Ak Photographer"],[2,2,1,0.0,0,2,40,"BACEF"],[2,2,1,0.0,0,2,20,"Sohail Engeneering"],[2,2,1,0.0,0,2,1,"Qazi"],[2,2,1,43688.0,1,2,40,"Nazir Ahmad"],[2,2,1,0.0,0,2,16,"Balwinder Singh"],[2,2,1,0.0,0,2,40,"Mo"],[2,2,0,0.0,0,2,26,"Nadeem"],[2,2,0,0.0,0,2,16,"HARISH Luthra"],[2,2,0,0.0,0,2,16,"Shivam Build Cone"],[2,2,0,0.0,0,2,9,"SHIVAM CO BUILD ASSOCIATES"],[2,0,1,0.0,0,0,40,"Dr Mustaq-"],[2,4,0,0.0,0,0,43,"Pawan"],[2,2,1,0.0,0,2,0,"Greenland Traders"],[2,2,1,0.0,0,2,0,"Mohammad Shaheen"],[2,2,1,0.0,0,2,40,"Green Apple Advertisers"],[2,2,0,0.0,0,2,42,"Raghunath Parsad"],[2,2,0,0.0,0,2,24,"Chief Engineer"],[2,2,1,0.0,0,2,33,"Sajad Wani"],[3,2,0,0.0,0,2,16,"pushwa trading co."],[3,2,0,0.0,0,2,16,"Rajiv"],[3,2,0,0.0,0,2,35,"Mohd Ishaq"],[3,2,1,0.0,0,3,19,"Ashina Mini Mart"],[3,2,1,0.0,0,2,40,"Affama Hospital"],[3,2,0,0.0,0,2,34,"Pawan Steel Industry"],[3,2,1,0.0,0,3,28,"Softtech Enterprises"],[3,4,1,0.0,0,0,17,"Probliss"],[3,0,1,0.0,0,0,16,"Mr. Shahjahan"],[3,4,1,0.0,0,0,18,"Adnan"],[3,4,1,0.0,0,0,18,"Bharat Malhotra"],[3,2,1,0.0,0,2,40,"Dar Aluminium"],[3,2,1,0.0,0,2,40,"Zabarwan Highway Care"],[3,2,0,0.0,0,2,30,"Star Traders"],[3,2,1,0.0,0,5,3,"Coro Clean"],[3,2,1,0.0,0,2,20,"harish And Sons"],[4,2,1,0.0,0,3,8,"Sonam"],[4,2,1,0.0,0,2,2,"SAQIB NAZIR BEIGH"],[4,2,1,0.0,0,2,16,"Kalka Tent House"],[4,2,1,0.0,0,2,40,"Guru Kripa Handloom"],[4,2,1,0.0,0,2,40,"M. A. Akhoon Syndicate"],[4,2,1,0.0,0,2,1,"Sameer steels"],[4,4,0,0.0,0,0,13,"Goutam consturcation"],[4,2,0,0.0,0,2,42,"Happy"],[4,2,1,0.0,0,2,40,"Hamza"],[4,2,1,0.0,0,2,20,"Mehraj Rolling Shutter"],[4,2,1,0.0,0,2,39,"Nova Rf Traders Pharmaceutical Distributors"],[4,2,1,0.0,0,2,40,"Dr Zahoor Ahmad Sofi"],[4,2,1,0.0,0,2,1,"Basit"],[4,2,1,45789.0,1,2,32,"Kirmani Wire Products"],[4,2,1,0.0,0,2,5,"ASIF"],[4,2,1,0.0,0,2,40,"Farooq"],[4,2,1,0.0,0,2,31,"Govinda Prashad"],[4,2,1,0.0,0,2,40,"RK Advertiser"],[4,2,1,0.0,0,2,40,"Eijaz"],[4,2,1,0.0,0,2,26,"Mohamad Yousuf Dar"],[5,2,1,0.0,0,2,40,"Pankaj gotra"],[5,2,0,0.0,0,2,21,"Chawla general store"],[5,2,0,0.0,0,2,16,"Parmod Choudhary"],[5,2,0,0.0,0,2,21,"Paras"],[5,2,1,0.0,0,2,40,"Rather"],[5,2,0,0.0,0,2,30,"Meri Jaan Tringa Hai"],[5,2,1,0.0,0,2,40,"Al-buaq Electrical And Suppliers"],[5,2,1,0.0,0,2,40,"Izon Infratech LLP"],[5,2,1,0.0,0,2,1,"AIJAZ"],[5,2,1,0.0,0,2,40,"tihamah Group"],[5,2,0,0.0,0,2,23,"Gansham Dass Baij Nath"],[5,2,1,0.0,0,2,2,"Ayan"],[5,2,1,0.0,0,2,16,"Ambrish Mahajan"],[5,2,1,0.0,0,2,20,"Pasfic"],[5,2,0,0.0,0,2,16,"Shahjahan"],[5,2,1,0.0,0,2,36,"DEVINDER SINGH"],[5,2,0,0.0,0,2,44,"Parshotam"],[5,2,0,0.0,0,2,42,"Roshit Singh Govt. Contractor"],[5,2,0,0.0,0,2,16,"Hindustan Engineers"],[5,2,1,0.0,0,2,40,"Abuzar"],[5,2,0,0.0,0,2,37,"Kapoor Goldsmith"],[5,2,1,0.0,0,2,20,"Shafeek"],[5,2,0,0.0,0,2,16,"Nawaz steel works"],[5,2,0,0.0,0,2,16,"Madhu Bartan Store"],[5,2,1,0.0,0,2,40,"Livinn Floors"],[5,2,0,0.0,0,2,16,"Ballowria Associates"],[5,2,1,0.0,0,2,2,"Indian army"],[5,2,0,0.0,0,2,16,"naikoo matting house"],[5,2,0,0.0,0,2,16,"Naresh"],[5,2,0,0.0,0,2,16,"Naresh"],[6,2,1,0.0,0,2,26,"Khalid Ahmad"],[6,0,1,0.0,0,0,46,"ajay"],[6,2,0,0.0,0,2,21,"Arun Sharma"],[6,2,1,0.0,0,2,12,"JB Electricals Enterprises"],[6,2,1,0.0,0,2,2,"Irfan"],[6,2,0,0.0,0,2,16,"Vishwakarma aluminium and steel work"],[6,2,0,0.0,0,2,16,"Ajaz Ahmed"],[6,2,1,0.0,0,2,16,"SS Traders"],[6,0,0,0.0,0,0,40,"Owais Khursheed"],[6,2,0,0.0,0,2,9,"Bilal"],[6,2,0,0.0,0,2,16,"RB and sons"],[6,2,1,0.0,0,2,6,"Amit"],[6,2,1,0.0,0,2,40,"Sajad Malik"],[6,2,0,0.0,0,2,16,"RAJESH"],[6,2,0,0.0,0,2,16,"Sethi ago tech"],[6,2,1,0.0,0,2,41,"Cheshma Shahi Spring Water"],[6,2,1,0.0,0,2,39,"Tech Revenue Information"],[6,2,0,0.0,0,1,15,"ARHAN ABBASI"],[6,4,1,0.0,0,0,18,"Sheikh Rafique."],[6,2,1,0.0,0,2,40,"Clinic"],[6,2,1,0.0,0,2,31,"John Bhat"],[6,2,0,0.0,0,2,16,"Shripal"],[6,2,0,0.0,0,2,16,"Adi Book And Stationery Shop"],[6,2,1,0.0,0,2,40,"Ooly Tour And Travels"],[6,2,1,0.0,0,2,40,"Tabish"],[6,2,1,0.0,0,2,40,"Ooly Tour And Travels"],[6,2,1,0.0,0,2,16,"jindal india"],[6,2,1,0.0,0,2,7,"usha"],[6,2,1,0.0,0,2,16,"S.V. Traders"],[6,1,0,177840.0,1,2,16,"Naresh"],[6,2,1,0.0,0,2,40,"Concept Engineering Consultants Private Limited"],[7,2,1,0.0,0,2,1,"Muzamil Manzoor"],[7,2,1,0.0,0,2,16,"Home"],[7,2,1,0.0,0,0,10,"Vggffff"],[7,2,1,0.0,0,2,1,"Zaffar Trading Company"],[7,2,1,0.0,0,2,16,"Messurs Sunny Gupta"],[7,4,1,0.0,0,0,1,"Aamir Shafi"],[7,2,0,0.0,0,2,9,"coustmer"],[7,2,0,0.0,0,0,16,"Organic Poultry"],[7,2,0,0.0,0,2,21,"Arun"],[7,2,1,0.0,0,2,21,"M/s Prem Goldsmith"],[7,2,0,0.0,0,2,16,"ASHISH"],[7,2,1,0.0,0,2,40,"tihamah Group"],[7,2,1,0.0,0,2,40,"Admire Homes"],[7,2,0,0.0,0,2,16,"Sahil Sharma"],[7,2,1,0.0,0,2,40,"AAMIR"],[7,2,1,0.0,0,2,40,"AL Barkat Kitchen And Interiors"],[7,2,1,0.0,0,0,40,"actually I need this for my research work"],[7,2,1,0.0,0,2,20,"Metro Sales Corporation"],[7,2,1,0.0,0,2,40,"Clinic"],[7,2,0,0.0,0,2,21,"Eco World Automobiles"],[7,2,1,0.0,0,2,1,"Adnan Hardware Store"],[7,2,1,0.0,0,2,27,"Ladak Electro House"],[7,2,1,0.0,0,2,40,"Faisal"],[7,2,0,0.0,0,2,16,"Sabiq"],[8,2,0,0.0,0,2,21,"Ravi Singh"],[8,2,1,0.0,0,2,7,"Holistic Trades"],[8,2,1,0.0,0,2,31,"Snow Valley Industries"],[8,2,0,0.0,0,2,16,"Froze Trader"],[8,2,0,0.0,0,2,16,"jot tyres and treads"],[8,2,0,0.0,0,2,16,"Sumit Kumar"],[8,2,1,0.0,0,2,40,"javed ahmad khan"],[8,0,1,0.0,0,0,16,"Aamir"],[8,0,0,0.0,0,0,16,"Nikhil Randhawa"],[8,2,0,0.0,0,2,16,"Pradeep"],[8,2,1,0.0,0,2,4,"ANCHAL S T G"],[8,0,0,0.0,0,0,16,"Farooq"],[8,2,1,0.0,0,2,2,"Amanat Traders"],[8,2,1,0.0,0,2,11,"Lone Abrar"],[8,2,1,0.0,0,2,40,"Imran"],[8,2,0,0.0,0,2,16,"GVSR Enterprises"],[8,2,0,0.0,0,2,0,"Sanjay Kumar"],[8,2,1,0.0,0,3,0,"MOHAMMAD"],[8,2,1,0.0,0,2,0,"Shimar Star Glacier"],[8,2,1,0.0,0,2,32,"Abrar Nabi"],[8,2,0,0.0,0,2,16,"choudhary steel fab jammu"],[8,0,1,0.0,0,0,20,"Irafan"],[8,2,1,0.0,0,2,31,"pure earth Scrapes"],[8,3,1,0.0,0,0,40,"Zahoor"],[8,2,0,0.0,0,2,16,"Dashrath Kumar"],[8,2,0,0.0,0,2,9,"SR Wani And Sons"],[8,2,0,0.0,0,2,16,"Kevin Kalotra"],[8,2,0,0.0,0,2,16,"Om Swastik"],[8,2,1,0.0,0,2,40,"I need for personal use."],[8,2,1,0.0,0,2,40,"Haber Dairy Farm"],[8,2,0,0.0,0,2,16,"Vishal"],[8,2,0,0.0,0,2,16,"Arjun & Co."],[8,2,1,0.0,0,2,34,"Nazir"],[9,2,0,0.0,0,2,42,"Roshit Singh Govt. Contractor"],[9,2,1,0.0,0,2,40,"tihamah Group"],[9,2,0,0.0,0,2,16,"MAHITABH"],[9,2,0,0.0,0,2,34,"Mohammad Afiz"],[9,2,0,0.0,0,2,21,"TCL p8k"],[9,2,1,0.0,0,2,1,"Sicop vessu industry"],[9,2,0,0.0,0,2,16,"SUMAN"],[9,2,1,0.0,0,2,40,"Nawaab"],[9,0,0,0.0,0,0,46,"sahil"],[9,2,0,0.0,0,2,30,"Fayaz"],[9,2,1,0.0,0,2,25,"Mohd Amin"],[9,2,0,0.0,0,2,16,"Dsp"],[9,3,1,0.0,0,0,1,"Nazir Ahmad Gorse"],[9,0,0,0.0,0,0,46,"lovesh"],[9,2,0,0.0,0,2,16,"Finesky Prints"],[9,2,0,0.0,0,2,16,"Sagar"],[9,2,1,0.0,0,2,16,"SHAMBU Sharma"],[9,2,1,0.0,0,2,1,"Alpha Offset Press"],[9,2,1,0.0,0,2,16,"Nawaz steel works"],[9,2,0,0.0,0,2,16,"Madan Lal Gupta"],[9,2,1,0.0,0,2,40,"Bhat Sajad"],[9,2,1,0.0,0,2,1,"qazigund agro"],[9,2,0,0.0,0,2,37,"MD Kurban"],[9,2,0,0.0,0,2,16,"Sharma Brick Kiran"],[9,2,1,0.0,0,2,40,"Optimist"],[9,2,1,0.0,0,2,16,"shaktimans"],[9,2,1,0.0,0,2,40,"M Ishaq Bhat"]]};
+const MO=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const CL=['#1b6ec2','#0078d4','#107c10','#d83b01','#8764b8','#038387','#ca5010','#e879f9','#00b4d8'];
+const CH={};let _ZC=[];
+
+// sg row indices: [Y,Q,M,B,C,P,R,E,PA,CO,GR,S,Sq,Tgt,Exp]
+const I={Y:0,Q:1,M:2,B:3,C:4,P:5,R:6,E:7,PA:8,CO:9,GR:10,S:11,SQ:12,TG:13,EX:14};
+// tour row: [Y,M,Cat(0=Ex,1=Out),Grp,Area,Region]
+// enq row: [M,LeadFrom,PassTo,Amt]
+
+// ── Filter state ──
+const F={tab:'sales',Y:new Set(),Q:new Set(),M:new Set(),B:new Set(),C:new Set(),R:new Set(),P:-1};
+const TF={Y:new Set(),M:new Set()};
+const EF={M:new Set()};
+
+// ── Helpers ──
+function fmtC(n,d=2){if(n===undefined||isNaN(+n))return'&#8212;';n=+n;if(!n)return'00.00 Cr';return(n/1e7).toFixed(d)+' Cr';}
+function pct(a,b,d=2){if(!b)return'&#8212;';return(a/b*100).toFixed(d)+'%';}
+function pctN(a,b){return b?a/b*100:0;}
+function achCl(a,b){const v=pctN(a,b);return v>=100?'hi':v>=75?'md':'lo';}
+function gwCl(v){return v>0?'hi':v<0?'lo':'md';}
+function sm(arr,i){let s=0;for(const r of arr)s+=r[i]||0;return s;}
+function has(s,v){return s.size===0||s.has(v);}
+
+// ── Filters ──
+function fSG(){return DB.sg.filter(r=>has(F.Y,r[I.Y])&&has(F.Q,r[I.Q])&&has(F.M,r[I.M])&&has(F.B,r[I.B])&&has(F.C,r[I.C])&&has(F.R,r[I.R])&&(F.P<0||r[I.P]===F.P));}
+function fTour(){return DB.t.filter(r=>has(TF.Y,r[0])&&has(TF.M,r[1])&&(F.P<0||r[3]===F.P));}
+function fEnq(){return DB.eq_r.filter(r=>has(EF.M,r[0])&&(F.P<0||r[2]===F.P));}
+
+// ── Navigation ──
+function goTab(t){F.tab=t;F.P=-1;['sales','tour','enq'].forEach(n=>{document.getElementById('n-'+n).classList.toggle('on',n===t);document.getElementById('pg-'+n).classList.toggle('on',n===t);});buildFB();buildSPbar();render();}
+
+// ── Multi-select dropdown ──
+let _openDrop=null;
+document.addEventListener('click',e=>{if(!e.target.closest('.fd'))closeDrop();});
+function closeDrop(){if(_openDrop){_openDrop.classList.remove('open');const b=document.getElementById(_openDrop.dataset.btn);if(b)b.classList.remove('open');_openDrop=null;}}
+
+function mkDrop(lbl,key,opts,sel,tab){
+  const uid=`fd-${key}-${tab}`;
+  const n=sel.size;
+  const btnLbl=n===0?'All':n===1?opts.find(o=>sel.has(o.v))?.lbl||'?':`${n} selected`;
+  const act=n>0;
+  let oh=`<div class="fd-opt fd-all" onclick="tAll('${key}','${tab}')"><input type="checkbox" ${n===0?'checked':''}> All</div>`;
+  opts.forEach(o=>{const ch=sel.has(o.v);oh+=`<div class="fd-opt${ch?' checked':''}" data-v="${o.v}" onclick="tOpt('${key}','${tab}',${o.v},event)"><input type="checkbox" ${ch?'checked':''}> ${o.lbl}</div>`;});
+  return `<div class="fd" id="${uid}"><div class="fd-lbl">${lbl}</div>
+    <div class="fd-btn${act?' active':''}" id="btn-${uid}" onclick="oDrop('${uid}')">${btnLbl}${act?`<span class="cnt">${n}</span>`:''}<span class="arr">&#9660;</span></div>
+    <div class="fd-drop" id="drop-${uid}" data-btn="btn-${uid}" data-key="${key}" data-tab="${tab}">${oh}</div></div>`;
+}
+
+function oDrop(uid){const d=document.getElementById('drop-'+uid);const b=document.getElementById('btn-'+uid);if(_openDrop&&_openDrop!==d)closeDrop();if(d.classList.toggle('open'))_openDrop=d;else _openDrop=null;if(b)b.classList.toggle('open',d.classList.contains('open'));}
+
+function getFS(key,tab){if(tab==='tour')return TF[key]||F[key];if(tab==='enq')return EF[key]||F[key];return F[key];}
+
+function tAll(key,tab){getFS(key,tab).clear();F.P=-1;buildFB();buildSPbar();render();}
+function tOpt(key,tab,v,e){e.stopPropagation();const fs=getFS(key,tab);fs.has(v)?fs.delete(v):fs.add(v);F.P=-1;buildFB();buildSPbar();render();}
+
+function buildFB(){
+  const t=F.tab;
+  const icons={'sales':'&#128202; Sales Review','tour':'&#128506; Tour','enq':'&#128203; Enquiry'};
+  let h=`<div class="ftit">${icons[t]}</div>`;
+  if(t==='sales'){
+    h+=mkDrop('Year','Y',[{v:0,lbl:'2024-25'},{v:1,lbl:'2025-26'}],F.Y,t);
+    h+=mkDrop('Brand','B',DB.b.map((b,i)=>({v:i,lbl:b})),F.B,t);
+    h+=mkDrop('QTR','Q',[{v:0,lbl:'Q1'},{v:1,lbl:'Q2'},{v:2,lbl:'Q3'},{v:3,lbl:'Q4'}],F.Q,t);
+    h+=mkDrop('Month','M',MO.map((m,i)=>({v:i,lbl:m})),F.M,t);
+    h+=mkDrop('Region','R',DB.r.map((r,i)=>({v:i,lbl:r})),F.R,t);
+  }else if(t==='tour'){
+    h+=mkDrop('Year','Y',DB.ty.map((y,i)=>({v:i,lbl:y})),TF.Y,t);
+    h+=mkDrop('Month','M',MO.map((m,i)=>({v:i,lbl:m})),TF.M,t);
+  }else{
+    h+=mkDrop('Month','M',MO.map((m,i)=>({v:i,lbl:m})),EF.M,t);
+  }
+  h+=`<div class="fgap"></div><button class="xbtn" onclick="clrF()">&#10005; Reset</button>`;
+  document.getElementById('fbr').innerHTML=h;
+}
+
+function clrF(){F.Y.clear();F.Q.clear();F.M.clear();F.B.clear();F.C.clear();F.R.clear();F.P=-1;TF.Y.clear();TF.M.clear();EF.M.clear();buildFB();buildSPbar();render();}
+
+// ── SP pills ──
+function buildSPbar(){
+  const t=F.tab;
+  const savedP=F.P;F.P=-1;
+  const base=t==='sales'?fSG():t==='tour'?fTour():fEnq();
+  F.P=savedP;
+  let h='';
+
+  if(t==='sales'){
+    const spS={};for(const r of base)spS[r[I.P]]=(spS[r[I.P]]||0)+r[I.S];
+    Object.keys(spS).map(Number).sort((a,b)=>a-b).forEach((pi,i)=>{
+      const on=F.P===pi;const nm=DB.sp[pi]||'?';const sh=nm.split(' ').slice(0,2).join(' ');
+      h+=`<div class="pill${on?' on':''}" onclick="selSP(${pi})"><div class="pill-dot" style="background:${on?'#fff':CL[i%CL.length]}"></div>${sh}<small style="opacity:.7;font-size:9px"> (${fmtC(spS[pi])})</small></div>`;
+    });
+    const rows=fSG();const y4=rows.filter(r=>r[I.Y]===0),y5=rows.filter(r=>r[I.Y]===1);
+    const s4=sm(y4,I.S),s5=sm(y5,I.S),tAll=s4+s5;
+    const tg4=sm(y4,I.TG),tg5=sm(y5,I.TG),tTgt=tg4+tg5;
+    const gw=s4?((s5-s4)/s4*100):0;const sf=tTgt-tAll;
+    document.getElementById('kv-tgt').previousElementSibling.textContent='Target';
+    document.getElementById('kv-sls').previousElementSibling.textContent='Sales';
+    document.getElementById('kv-sf').previousElementSibling.textContent='Shortfall';
+    document.getElementById('kv-gw').previousElementSibling.textContent='GW %';
+    document.getElementById('kv-tgt').textContent=fmtC(tTgt);
+    document.getElementById('kv-sls').textContent=fmtC(tAll);
+    document.getElementById('kv-sf').innerHTML=sf>0?fmtC(sf):'On Target';
+    document.getElementById('kv-sf').className='val '+(sf>0?'lo':'hi');
+    document.getElementById('kv-gw').textContent=gw.toFixed(2)+'%';
+    document.getElementById('kv-gw').className='val '+(gw>=0?'hi':'lo');
+    document.getElementById('sb-v').textContent=rows.length.toLocaleString();
+    document.getElementById('sb-s').textContent='Sales records';
+    buildGW(gw);
+  }else if(t==='tour'){
+    const rows=fTour();const grpS={};for(const r of rows)grpS[r[3]]=(grpS[r[3]]||0)+1;
+    Object.keys(grpS).map(Number).sort((a,b)=>a-b).forEach((gi,i)=>{
+      const on=F.P===gi;const nm=DB.tg[gi]||'?';const sh=nm.split(' ').slice(0,2).join(' ');
+      h+=`<div class="pill${on?' on':''}" onclick="selSP(${gi})"><div class="pill-dot" style="background:${on?'#fff':CL[i%CL.length]}"></div>${sh}<small style="opacity:.7;font-size:9px"> (${grpS[gi]})</small></div>`;
+    });
+    document.getElementById('kv-tgt').textContent='&#8212;';document.getElementById('kv-sls').textContent=rows.length+' tours';
+    document.getElementById('kv-sf').textContent='&#8212;';document.getElementById('kv-gw').textContent='&#8212;';
+    document.getElementById('sb-v').textContent=rows.length;document.getElementById('sb-s').textContent='Tour records';
+  }else{
+    const rows=fEnq();const ptS={};for(const r of rows)ptS[r[2]]=(ptS[r[2]]||0)+1;
+    Object.keys(ptS).map(Number).sort((a,b)=>a-b).forEach((pi,i)=>{
+      const on=F.P===pi;const nm=DB.pt[pi]||'?';const sh=nm.split(' ').slice(0,2).join(' ');
+      h+=`<div class="pill${on?' on':''}" onclick="selSP(${pi})"><div class="pill-dot" style="background:${on?'#fff':CL[i%CL.length]}"></div>${sh}<small style="opacity:.7;font-size:9px"> (${ptS[pi]})</small></div>`;
+    });
+    const e_total=rows.length,e_gen=rows.filter(r=>r[4]===1).length,e_notgen=e_total-e_gen,e_amt=rows.reduce((s,r)=>s+r[3],0);
+    document.getElementById('kv-tgt').previousElementSibling.textContent='Total Enquiries';
+    document.getElementById('kv-sls').previousElementSibling.textContent='Sales Generated';
+    document.getElementById('kv-sf').previousElementSibling.textContent='Not Generated';
+    document.getElementById('kv-gw').previousElementSibling.textContent='&#8212;';
+    document.getElementById('kv-tgt').textContent=e_total+' Enq';
+    document.getElementById('kv-sls').textContent=e_gen+' Generated';
+    document.getElementById('kv-sf').textContent=e_notgen+' Not Gen';
+    document.getElementById('kv-gw').textContent=e_amt.toLocaleString('en-IN');
+    document.getElementById('sb-v').textContent=e_total;document.getElementById('sb-s').textContent='Enquiry records';
+  }
+  document.getElementById('sp-pills').innerHTML=h;
+}
+
+function selSP(p){F.P=F.P===p?-1:p;buildSPbar();render();}
+
+function buildGW(gw){
+  const fill=Math.min(Math.max(50+gw*1.5,5),90);
+  const col=gw>=0?'linear-gradient(180deg,#3a9e3a,#107c10)':'linear-gradient(180deg,#f06030,#c84020)';
+  const cl=gw>=0?'#107c10':'#d83b01';
+  document.getElementById('gw-gauge').innerHTML=`<div style="text-align:center">
+    <div style="width:88px;height:98px;margin:0 auto 7px;border:2px solid #aac8e8;border-radius:50%/15px;background:linear-gradient(180deg,#cce0f5,#a0c4e8);overflow:hidden;position:relative">
+      <div style="position:absolute;top:0;left:0;right:0;height:13px;border-radius:50%;background:linear-gradient(135deg,#d4e9f7,#a8cceb);z-index:2"></div>
+      <div style="position:absolute;bottom:0;left:0;right:0;height:${fill}%;background:${col};display:flex;align-items:flex-start;justify-content:center;padding-top:4px">
+        <span style="color:#fff;font-size:11px;font-weight:800">${gw.toFixed(2)}%</span>
+      </div>
+    </div>
+    <div style="font-size:16px;font-weight:800;color:${cl}">${gw.toFixed(2)}%</div>
+  </div>`;
+}
+
+function render(){const t=F.tab;if(t==='sales')rS();else if(t==='tour')rT();else rE();}
+
+// ════════ SALES ════════
+function rS(){
+  const rows=fSG();
+  const y4=rows.filter(r=>r[I.Y]===0),y5=rows.filter(r=>r[I.Y]===1);
+  const s4=sm(y4,I.S),s5=sm(y5,I.S),tAll=s4+s5;
+  const tg4=sm(y4,I.TG),tg5=sm(y5,I.TG),ex4=sm(y4,I.EX),ex5=sm(y5,I.EX);
+  const sq4=sm(y4,I.SQ),sq5=sm(y5,I.SQ);
+  const BRANDS=DB.b,CATS=DB.c,QS=['Q1','Q2','Q3','Q4'];
+
+  // FY Ach% bar
+  dc('C-fyach','bar',{
+    labels:['2024-25','2025-26'],
+    datasets:[{data:[+(s4/1e7).toFixed(3),+(s5/1e7).toFixed(3)],
+      backgroundColor:['rgba(27,110,194,.9)','rgba(26,58,107,.85)'],barThickness:36,borderRadius:5,borderSkipped:false}]
+  },{plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const tg=c.dataIndex===0?tg4:tg5;return[c.raw+' Cr','Ach: '+(tg?pct(c.raw*1e7,tg):'&#8212;')];  }}}},
+    scales:{y:{ticks:{callback:v=>v+'Cr'},grid:{color:'rgba(0,0,0,.06)'}},x:{grid:{display:false}}}});
+
+  // EXP% donut
+  const ep4=s4?ex4/s4*100:0,ep5=s5?ex5/s5*100:0;
+  dc('C-exp','doughnut',{
+    labels:['2024-25','2025-26'],
+    datasets:[{data:[+ep4.toFixed(2),+ep5.toFixed(2)],backgroundColor:['#1b6ec2','rgba(26,58,107,.55)'],borderWidth:3,borderColor:'#fff'}]
+  },{cutout:'52%',plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8,padding:5}},
+    tooltip:{callbacks:{label:c=>c.label+': '+c.raw.toFixed(2)+'%'}}}});
+
+  // Brandwise bar
+  dc('C-brndb','bar',{
+    labels:BRANDS,
+    datasets:[
+      {label:'2024-25',data:BRANDS.map((_,i)=>+(sm(y4.filter(r=>r[I.B]===i),I.S)/1e7).toFixed(3)),backgroundColor:'rgba(27,110,194,.9)',barThickness:16,borderRadius:3},
+      {label:'2025-26',data:BRANDS.map((_,i)=>+(sm(y5.filter(r=>r[I.B]===i),I.S)/1e7).toFixed(3)),backgroundColor:'rgba(26,58,107,.75)',barThickness:16,borderRadius:3}
+    ]
+  },{indexAxis:'y',plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8,padding:4}}},
+    scales:{x:{ticks:{callback:v=>v+'Cr'},grid:{color:'rgba(0,0,0,.06)'}},y:{grid:{display:false}}}});
+
+  // Brand table
+  let bH='';
+  BRANDS.forEach((b,i)=>{
+    const s4b=sm(y4.filter(r=>r[I.B]===i),I.S),s5b=sm(y5.filter(r=>r[I.B]===i),I.S);
+    bH+=`<tr><td><b>${b}</b></td><td class="r">${fmtC(s4b)}</td><td class="r dim">${pct(s4b,s4)}</td><td class="r">${fmtC(s5b)}</td><td class="r dim">${pct(s5b,s5)}</td><td class="r hi">${fmtC(s4b+s5b)}</td><td class="r">${pct(s4b+s5b,tAll)}</td></tr>`;
+  });
+  bH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(s4)}</td><td class="r">100%</td><td class="r">${fmtC(s5)}</td><td class="r">100%</td><td class="r">${fmtC(tAll)}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-brnd').innerHTML=bH;
+
+  // QTR bar
+  dc('C-qtr','bar',{
+    labels:QS,
+    datasets:[
+      {label:'2024-25',data:[0,1,2,3].map(q=>{const r=y4.filter(x=>x[I.Q]===q);const s=sm(r,I.S);const tg=sm(r,I.TG);return tg?+pctN(s,tg).toFixed(1):0;}),backgroundColor:'rgba(27,110,194,.9)',barThickness:24,borderRadius:5,borderSkipped:false},
+      {label:'2025-26',data:[0,1,2,3].map(q=>{const r=y5.filter(x=>x[I.Q]===q);const s=sm(r,I.S);const tg=sm(r,I.TG);return tg?+pctN(s,tg).toFixed(1):0;}),backgroundColor:'rgba(26,58,107,.8)',barThickness:24,borderRadius:5,borderSkipped:false}
+    ]
+  },{plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8,padding:5}},
+    tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'%'}}},
+    scales:{y:{ticks:{callback:v=>v+'%'},grid:{color:'rgba(0,0,0,.06)'}},x:{grid:{display:false}}}});
+
+  // Category bar
+  dc('C-cat','bar',{
+    labels:CATS,
+    datasets:[
+      {label:'2024-25',data:CATS.map((_,i)=>+(sm(y4.filter(r=>r[I.C]===i),I.S)/1e7).toFixed(3)),backgroundColor:'rgba(27,110,194,.9)',barThickness:22,borderRadius:4},
+      {label:'2025-26',data:CATS.map((_,i)=>+(sm(y5.filter(r=>r[I.C]===i),I.S)/1e7).toFixed(3)),backgroundColor:'rgba(26,58,107,.8)',barThickness:22,borderRadius:4}
+    ]
+  },{indexAxis:'y',plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8,padding:5}}},
+    scales:{x:{ticks:{callback:v=>v+'Cr'},grid:{color:'rgba(0,0,0,.06)'}},y:{grid:{display:false}}}});
+
+  // Category table
+  let cH='';
+  CATS.forEach((c,i)=>{
+    const s4c=sm(y4.filter(r=>r[I.C]===i),I.S),s5c=sm(y5.filter(r=>r[I.C]===i),I.S);
+    cH+=`<tr><td><b>${c}</b></td><td class="r">${fmtC(s4c)}</td><td class="r dim">${pct(s4c,s4)}</td><td class="r">${fmtC(s5c)}</td><td class="r dim">${pct(s5c,s5)}</td><td class="r hi">${fmtC(s4c+s5c)}</td></tr>`;
+  });
+  cH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(s4)}</td><td class="r">100%</td><td class="r">${fmtC(s5)}</td><td class="r">100%</td><td class="r">${fmtC(tAll)}</td></tr>`;
+  document.getElementById('TB-catt').innerHTML=cH;
+
+  // Cat Ach%
+  let caH='';
+  [{Y:'2024-25',s:s4,tg:tg4},{Y:'2025-26',s:s5,tg:tg5}].forEach(yd=>{
+    caH+=`<tr class="shd"><td>&#x2295; ${yd.Y}</td><td class="r">${fmtC(yd.tg)}</td><td class="r">${fmtC(yd.s)}</td><td class="r ${yd.tg?achCl(yd.s,yd.tg):''}">${yd.tg?pct(yd.s,yd.tg):'&#8212;'}</td></tr>`;
+  });
+  caH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(tg4+tg5)}</td><td class="r">${fmtC(tAll)}</td><td class="r ${achCl(tAll,tg4+tg5)}">${(tg4+tg5)?pct(tAll,tg4+tg5):'&#8212;'}</td></tr>`;
+  document.getElementById('TB-catach').innerHTML=caH;
+
+  // Code table (no chart)
+  const CODES=DB.co;
+  const s4_total=s4,s5_total=s5;
+  document.getElementById('B-code').textContent=CODES.length+' codes';
+  let coH='';
+  CODES.forEach((co,i)=>{
+    const sq4c=sm(y4.filter(r=>r[I.CO]===i),I.SQ),s4c=sm(y4.filter(r=>r[I.CO]===i),I.S);
+    const sq5c=sm(y5.filter(r=>r[I.CO]===i),I.SQ),s5c=sm(y5.filter(r=>r[I.CO]===i),I.S);
+    if(!s4c&&!s5c&&!sq4c&&!sq5c)return;
+    coH+=`<tr><td class="dim">${co}</td><td class="r">${sq4c?sq4c.toFixed(2):''}</td><td class="r">${fmtC(s4c)}</td><td class="r dim">${pct(s4c,s4)}</td><td class="r">${sq5c?sq5c.toFixed(2):''}</td><td class="r">${fmtC(s5c)}</td><td class="r dim">${pct(s5c,s5)}</td></tr>`;
+  });
+  coH+=`<tr class="tot"><td>Total</td><td class="r">${sq4.toFixed(2)}</td><td class="r">${fmtC(s4)}</td><td class="r">100%</td><td class="r">${sq5.toFixed(2)}</td><td class="r">${fmtC(s5)}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-code').innerHTML=coH;
+
+  // Grade table (no chart)
+  const GRADES=DB.gr;
+  document.getElementById('B-grade').textContent=GRADES.length+' grades';
+  let grH='';
+  GRADES.forEach((gr,i)=>{
+    const sq4g=sm(y4.filter(r=>r[I.GR]===i),I.SQ),s4g=sm(y4.filter(r=>r[I.GR]===i),I.S);
+    const sq5g=sm(y5.filter(r=>r[I.GR]===i),I.SQ),s5g=sm(y5.filter(r=>r[I.GR]===i),I.S);
+    if(!s4g&&!s5g&&!sq4g&&!sq5g)return;
+    grH+=`<tr><td class="dim">${gr}</td><td class="r">${sq4g?sq4g.toFixed(2):''}</td><td class="r">${fmtC(s4g)}</td><td class="r dim">${pct(s4g,s4)}</td><td class="r">${sq5g?sq5g.toFixed(2):''}</td><td class="r">${fmtC(s5g)}</td><td class="r dim">${pct(s5g,s5)}</td></tr>`;
+  });
+  grH+=`<tr class="tot"><td>Total</td><td class="r">${sq4.toFixed(2)}</td><td class="r">${fmtC(s4)}</td><td class="r">100%</td><td class="r">${sq5.toFixed(2)}</td><td class="r">${fmtC(s5)}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-grade').innerHTML=grH;
+
+  // Monthwise
+  let mH='';
+  MO.forEach((m,mi)=>{
+    const r4=y4.filter(r=>r[I.M]===mi),r5=y5.filter(r=>r[I.M]===mi);
+    const s4m=sm(r4,I.S),s5m=sm(r5,I.S),tg4m=sm(r4,I.TG),tg5m=sm(r5,I.TG),e4m=sm(r4,I.EX),e5m=sm(r5,I.EX);
+    if(!s4m&&!s5m)return;
+    mH+=`<tr><td><b>${m}</b></td>
+      <td class="r">${tg4m?fmtC(tg4m):'&#8212;'}</td><td class="r">${fmtC(s4m)}</td>
+      <td class="r ${tg4m?achCl(s4m,tg4m):''}">${tg4m?pct(s4m,tg4m):'&#8212;'}</td>
+      <td class="r">${e4m?fmtC(e4m):'&#8212;'}</td><td class="r dim">${e4m&&s4m?pct(e4m,s4m):'&#8212;'}</td>
+      <td class="r">${tg5m?fmtC(tg5m):'&#8212;'}</td><td class="r">${fmtC(s5m)}</td>
+      <td class="r ${tg5m?achCl(s5m,tg5m):''}">${tg5m?pct(s5m,tg5m):'&#8212;'}</td>
+      <td class="r">${e5m?fmtC(e5m):'&#8212;'}</td><td class="r dim">${e5m&&s5m?pct(e5m,s5m):'&#8212;'}</td></tr>`;
+  });
+  mH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(tg4)}</td><td class="r">${fmtC(s4)}</td><td class="r ${achCl(s4,tg4)}">${tg4?pct(s4,tg4):'&#8212;'}</td><td class="r">${fmtC(ex4)}</td><td class="r">${ex4&&s4?pct(ex4,s4):'&#8212;'}</td><td class="r">${fmtC(tg5)}</td><td class="r">${fmtC(s5)}</td><td class="r ${achCl(s5,tg5)}">${tg5?pct(s5,tg5):'&#8212;'}</td><td class="r">${fmtC(ex5)}</td><td class="r">${ex5&&s5?pct(ex5,s5):'&#8212;'}</td></tr>`;
+  document.getElementById('TB-mth').innerHTML=mH;
+
+  // Regionwise
+  const REGS=DB.r;let rH='';
+  REGS.forEach((rg,ri)=>{
+    const r4=y4.filter(r=>r[I.R]===ri),r5=y5.filter(r=>r[I.R]===ri);
+    const s4r=sm(r4,I.S),s5r=sm(r5,I.S),tg4r=sm(r4,I.TG),tg5r=sm(r5,I.TG),e4r=sm(r4,I.EX),e5r=sm(r5,I.EX);
+    if(!s4r&&!s5r)return;
+    rH+=`<tr><td class="dim"><b>${rg}</b></td>
+      <td class="r">${tg4r?fmtC(tg4r):'&#8212;'}</td><td class="r">${fmtC(s4r)}</td>
+      <td class="r ${tg4r?achCl(s4r,tg4r):''}">${tg4r?pct(s4r,tg4r):'&#8212;'}</td>
+      <td class="r">${e4r?fmtC(e4r):'&#8212;'}</td><td class="r dim">${e4r&&s4r?pct(e4r,s4r):'&#8212;'}</td>
+      <td class="r">${tg5r?fmtC(tg5r):'&#8212;'}</td><td class="r">${fmtC(s5r)}</td>
+      <td class="r ${tg5r?achCl(s5r,tg5r):''}">${tg5r?pct(s5r,tg5r):'&#8212;'}</td>
+      <td class="r">${e5r?fmtC(e5r):'&#8212;'}</td></tr>`;
+  });
+  rH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(tg4)}</td><td class="r">${fmtC(s4)}</td><td class="r ${achCl(s4,tg4)}">${tg4?pct(s4,tg4):'&#8212;'}</td><td class="r">${fmtC(ex4)}</td><td class="r">${ex4&&s4?pct(ex4,s4):'&#8212;'}</td><td class="r">${fmtC(tg5)}</td><td class="r">${fmtC(s5)}</td><td class="r ${achCl(s5,tg5)}">${tg5?pct(s5,tg5):'&#8212;'}</td><td class="r">${fmtC(ex5)}</td></tr>`;
+  document.getElementById('TB-reg').innerHTML=rH;
+
+  // Sales Personwise
+  const SPS=DB.sp;let spH='';
+  ['Active','Resigned'].forEach((est,ei)=>{
+    const er4=y4.filter(r=>r[I.E]===ei),er5=y5.filter(r=>r[I.E]===ei);
+    const es4=sm(er4,I.S),es5=sm(er5,I.S),et4=sm(er4,I.TG),et5=sm(er5,I.TG),ee4=sm(er4,I.EX),ee5=sm(er5,I.EX);
+    if(!es4&&!es5)return;
+    spH+=`<tr class="shd"><td>&#x2295; ${est}</td><td class="r">${et4?fmtC(et4):'&#8212;'}</td><td class="r">${fmtC(es4)}</td><td class="r ${et4?achCl(es4,et4):''}">${et4?pct(es4,et4):'&#8212;'}</td><td class="r">${ee4?fmtC(ee4):'&#8212;'}</td><td class="r">${ee4&&es4?pct(ee4,es4):'&#8212;'}</td><td class="r">${et5?fmtC(et5):'&#8212;'}</td><td class="r">${fmtC(es5)}</td><td class="r ${et5?achCl(es5,et5):''}">${et5?pct(es5,et5):'&#8212;'}</td><td class="r">${ee5?fmtC(ee5):'&#8212;'}</td><td class="r">${ee5&&es5?pct(ee5,es5):'&#8212;'}</td></tr>`;
+    const pis=new Set();rows.forEach(r=>{if(r[I.E]===ei)pis.add(r[I.P]);});
+    [...pis].sort((a,b)=>a-b).forEach(pi=>{
+      const sr4=y4.filter(r=>r[I.P]===pi&&r[I.E]===ei),sr5=y5.filter(r=>r[I.P]===pi&&r[I.E]===ei);
+      const s4s=sm(sr4,I.S),s5s=sm(sr5,I.S),t4s=sm(sr4,I.TG),t5s=sm(sr5,I.TG),e4s=sm(sr4,I.EX),e5s=sm(sr5,I.EX);
+      if(!s4s&&!s5s)return;
+      const on=F.P===pi;
+      spH+=`<tr class="sub"${on?' style="background:#e8f0ff"':''}><td style="padding-left:16px">${SPS[pi]||'?'}</td><td class="r">${t4s?fmtC(t4s):'&#8212;'}</td><td class="r">${fmtC(s4s)}</td><td class="r ${t4s?achCl(s4s,t4s):''}">${t4s?pct(s4s,t4s):'&#8212;'}</td><td class="r">${e4s?fmtC(e4s):'&#8212;'}</td><td class="r dim">${e4s&&s4s?pct(e4s,s4s):'&#8212;'}</td><td class="r">${t5s?fmtC(t5s):'&#8212;'}</td><td class="r">${fmtC(s5s)}</td><td class="r ${t5s?achCl(s5s,t5s):''}">${t5s?pct(s5s,t5s):'&#8212;'}</td><td class="r">${e5s?fmtC(e5s):'&#8212;'}</td><td class="r dim">${e5s&&s5s?pct(e5s,s5s):'&#8212;'}</td></tr>`;
+    });
+  });
+  spH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(tg4)}</td><td class="r">${fmtC(s4)}</td><td class="r ${achCl(s4,tg4)}">${tg4?pct(s4,tg4):'&#8212;'}</td><td class="r">${fmtC(ex4)}</td><td class="r">${ex4&&s4?pct(ex4,s4):'&#8212;'}</td><td class="r">${fmtC(tg5)}</td><td class="r">${fmtC(s5)}</td><td class="r ${achCl(s5,tg5)}">${tg5?pct(s5,tg5):'&#8212;'}</td><td class="r">${fmtC(ex5)}</td><td class="r">${ex5&&s5?pct(ex5,s5):'&#8212;'}</td></tr>`;
+  document.getElementById('TB-sp').innerHTML=spH;
+
+  // SP Contribution
+  let spcH='';
+  SPS.forEach((sp,pi)=>{
+    const s4s=sm(y4.filter(r=>r[I.P]===pi),I.S),s5s=sm(y5.filter(r=>r[I.P]===pi),I.S);
+    if(!s4s&&!s5s)return;
+    const on=F.P===pi;
+    spcH+=`<tr${on?' style="background:#e8f0ff"':''}><td class="dim">${sp}</td><td class="r">${fmtC(s4s)}</td><td class="r">${fmtC(s5s)}</td></tr>`;
+  });
+  spcH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(s4)}</td><td class="r">${fmtC(s5)}</td></tr>`;
+  document.getElementById('TB-spc').innerHTML=spcH;
+
+  // Partywise
+  const PA=DB.pa;const pActive=PA.filter((_,i)=>{const s4p=sm(y4.filter(r=>r[I.PA]===i),I.S);const s5p=sm(y5.filter(r=>r[I.PA]===i),I.S);return s4p||s5p;}).length;
+  document.getElementById('B-party').textContent=pActive+' parties';
+  let ptH='';
+  PA.forEach((pa,i)=>{
+    const sq4p=sm(y4.filter(r=>r[I.PA]===i),I.SQ),s4p=sm(y4.filter(r=>r[I.PA]===i),I.S);
+    const sq5p=sm(y5.filter(r=>r[I.PA]===i),I.SQ),s5p=sm(y5.filter(r=>r[I.PA]===i),I.S);
+    if(!s4p&&!s5p&&!sq4p&&!sq5p)return;
+    ptH+=`<tr><td class="dim">${pa}</td><td class="r">${sq4p?sq4p.toFixed(2):''}</td><td class="r">${s4p?fmtC(s4p):''}</td><td class="r">${sq5p?sq5p.toFixed(2):''}</td><td class="r">${s5p?fmtC(s5p):''}</td></tr>`;
+  });
+  document.getElementById('TB-party').innerHTML=ptH;
+
+  // Area wise
+  let acH='';
+  REGS.forEach((rg,ri)=>{
+    const s4r=sm(y4.filter(r=>r[I.R]===ri),I.S),s5r=sm(y5.filter(r=>r[I.R]===ri),I.S);
+    if(!s4r&&!s5r)return;
+    acH+=`<tr><td class="dim">&#x2295; ${rg}</td><td class="r">${fmtC(s4r)}</td><td class="r dim">${pct(s4r,s4)}</td><td class="r">${fmtC(s5r)}</td><td class="r dim">${pct(s5r,s5)}</td></tr>`;
+  });
+  acH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(s4)}</td><td class="r">100%</td><td class="r">${fmtC(s5)}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-acat').innerHTML=acH;
+
+  // Regionwise GW%
+  let rcH='';
+  REGS.forEach((rg,ri)=>{
+    const s4r=sm(y4.filter(r=>r[I.R]===ri),I.S),s5r=sm(y5.filter(r=>r[I.R]===ri),I.S);
+    if(!s4r&&!s5r)return;
+    const gwr=s4r?((s5r-s4r)/s4r*100):null;
+    rcH+=`<tr><td class="dim">${rg}</td><td class="r">${fmtC(s4r)}</td><td class="r">${fmtC(s5r)}</td><td class="r ${gwr!=null?gwCl(gwr):''}">${gwr!=null?gwr.toFixed(2)+'%':'&#8212;'}</td></tr>`;
+  });
+  rcH+=`<tr class="tot"><td>Total</td><td class="r">${fmtC(s4)}</td><td class="r">${fmtC(s5)}</td><td class="r ${gwCl(s4?((s5-s4)/s4*100):0)}">${s4?((s5-s4)/s4*100).toFixed(2)+'%':'&#8212;'}</td></tr>`;
+  document.getElementById('TB-regc').innerHTML=rcH;
+}
+
+// ════════ TOUR ════════
+function rT(){
+  // t row: [Y,M,Cat(0=Ex,1=Out),Grp,Area,R, TC]
+  // TC = Excel Tour Count value (actual days toured)
+  const rows=fTour();
+  const tot_tc=rows.reduce((s,r)=>s+r[6],0);   // sum of TC column
+  const ex_tc=rows.filter(r=>r[2]===0).reduce((s,r)=>s+r[6],0);
+  const out_tc=rows.filter(r=>r[2]===1).reduce((s,r)=>s+r[6],0);
+  const uniq_areas=new Set(rows.map(r=>r[4])).size;
+
+  document.getElementById('tk-ttc').textContent=tot_tc;
+  document.getElementById('tk-ex').textContent=ex_tc;
+  document.getElementById('tk-out').textContent=out_tc;
+  document.getElementById('tk-ac').textContent=uniq_areas;
+  document.getElementById('sb-v').textContent=tot_tc;
+  document.getElementById('sb-s').textContent='Tour Count';
+
+  document.getElementById('kv-tgt').previousElementSibling.textContent='Total Tours';
+  document.getElementById('kv-sls').previousElementSibling.textContent='Ex Station';
+  document.getElementById('kv-sf').previousElementSibling.textContent='Out-Station';
+  document.getElementById('kv-gw').previousElementSibling.textContent='Unique Areas';
+  document.getElementById('kv-tgt').textContent=tot_tc+' Tours';
+  document.getElementById('kv-sls').textContent=ex_tc+' Ex';
+  document.getElementById('kv-sf').textContent=out_tc+' Out';
+  document.getElementById('kv-gw').textContent=uniq_areas+' Areas';
+
+  const MF=MO.filter((_,mi)=>rows.some(r=>r[1]===mi));
+
+  // Monthwise bar — use TC values
+  dc('C-tmth','bar',{labels:MF,datasets:[
+    {label:'Ex Station',data:MF.map(m=>rows.filter(r=>r[1]===MO.indexOf(m)&&r[2]===0).reduce((s,r)=>s+r[6],0)),backgroundColor:'rgba(27,110,194,.85)',barThickness:18,borderRadius:4},
+    {label:'Out-Station',data:MF.map(m=>rows.filter(r=>r[1]===MO.indexOf(m)&&r[2]===1).reduce((s,r)=>s+r[6],0)),backgroundColor:'rgba(27,110,194,.4)',barThickness:18,borderRadius:4}
+  ]},{plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8}}},
+    scales:{y:{ticks:{color:'#888'},grid:{color:'rgba(0,0,0,.06)'}},x:{grid:{display:false}}}});
+
+  dc('C-tcat','doughnut',{labels:['Out-Station','Ex Station'],
+    datasets:[{data:[out_tc,ex_tc],backgroundColor:['#1b6ec2','rgba(26,58,107,.5)'],borderWidth:3,borderColor:'#fff'}]},
+    {cutout:'5%',plugins:{legend:{display:true,position:'top',labels:{color:'#333',font:{size:9},boxWidth:8}},
+    tooltip:{callbacks:{label:c=>c.label+': '+c.raw+' ('+pct(c.raw,tot_tc)+')'}}}});
+
+  // Monthwise table — TC only, no Unique Areas column
+  let tmH='';
+  MO.forEach((m,mi)=>{
+    const mr=rows.filter(r=>r[1]===mi); if(!mr.length)return;
+    const ex_m=mr.filter(r=>r[2]===0).length;   // Ex row count
+    const out_m=mr.filter(r=>r[2]===1).length;  // Out row count
+    const tc_m=mr.reduce((s,r)=>s+r[6],0);      // TC sum from Excel
+    tmH+=`<tr><td><b>${m}</b></td>
+      <td class="r hi">${ex_m||'&#8212;'}</td>
+      <td class="r md">${out_m||'&#8212;'}</td>
+      <td class="r">${tc_m}</td>
+      <td class="r">${tot_tc?((tc_m/tot_tc)*100).toFixed(1)+'%':'&#8212;'}</td></tr>`;
+  });
+  const ex_rows_tot=rows.filter(r=>r[2]===0).length;
+  const out_rows_tot=rows.filter(r=>r[2]===1).length;
+  tmH+=`<tr class="tot"><td>Total</td><td class="r">${ex_rows_tot}</td><td class="r">${out_rows_tot}</td><td class="r">${tot_tc}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-tmth').innerHTML=tmH;
+
+  // Areawise — colour dots, show TC per area
+  const aidxs=[...new Set(rows.map(r=>r[4]))].sort((a,b)=>a-b);
+  document.getElementById('TH-tarea').innerHTML=`<tr><th>Area <span style="font-size:9px;font-weight:400;margin-left:4px"><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#1b6ec2;vertical-align:middle"></span> Ex <span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#d83b01;vertical-align:middle;margin-left:4px"></span> Out</span></th>${MF.map(m=>`<th class="r">${m}</th>`).join('')}<th class="r">Area Count</th></tr>`;
+  let aH='',gTC=0;
+  aidxs.forEach(ai=>{
+    const ar=rows.filter(r=>r[4]===ai);
+    const atc=ar.length; if(!atc)return;  // area count = visit rows
+    const hasEx=ar.some(r=>r[2]===0);
+    const hasOut=ar.some(r=>r[2]===1);
+    let dots='';
+    if(hasEx)dots+='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#1b6ec2;margin-right:2px;vertical-align:middle" title="Ex Station"></span>';
+    if(hasOut)dots+='<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#d83b01;margin-right:2px;vertical-align:middle" title="Out-Station"></span>';
+    let row=`<tr><td class="dim">${dots}${DB.ta[ai]||'?'}</td>`;
+    MF.forEach(m=>{
+      const mi2=MO.indexOf(m);
+      const ex_c=ar.filter(r=>r[1]===mi2&&r[2]===0).length;
+      const out_c=ar.filter(r=>r[1]===mi2&&r[2]===1).length;
+      if(!ex_c&&!out_c){row+='<td class="r"></td>';return;}
+      let cell='';
+      if(ex_c)cell+=`<span style="color:#1b6ec2;font-weight:700">${ex_c}</span>`;
+      if(ex_c&&out_c)cell+='<span style="color:#aaa;font-size:9px">/</span>';
+      if(out_c)cell+=`<span style="color:#d83b01;font-weight:700">${out_c}</span>`;
+      row+=`<td class="r">${cell}</td>`;
+    });
+    gTC+=atc;
+    row+=`<td class="r hi">${atc}</td></tr>`; aH+=row;
+  });
+  aH+=`<tr class="tot"><td>Total</td>${MF.map(m=>{const mi2=MO.indexOf(m);const mr2=rows.filter(r=>r[1]===mi2);if(!mr2.length)return'<td></td>';const ex_t=mr2.filter(r=>r[2]===0).length;const out_t=mr2.filter(r=>r[2]===1).length;let c='';if(ex_t)c+=`<span style="color:#90c8f0;font-weight:700">${ex_t}</span>`;if(ex_t&&out_t)c+='<span style="color:#888;font-size:9px">/</span>';if(out_t)c+=`<span style="color:#f4a07a;font-weight:700">${out_t}</span>`;return`<td class="r">${c}</td>`;}).join('')}<td class="r">${gTC}</td></tr>`;
+  document.getElementById('TB-tarea').innerHTML=aH;
+
+  // SP table
+  const grps=[...new Set(DB.t.map(r=>r[3]))].sort((a,b)=>a-b);
+  let spH='';
+  grps.forEach(gi=>{
+    const sr=rows.filter(r=>r[3]===gi); if(!sr.length)return;
+    const ex_s=sr.filter(r=>r[2]===0).reduce((s,r)=>s+r[6],0);
+    const out_s=sr.filter(r=>r[2]===1).reduce((s,r)=>s+r[6],0);
+    const tc_s=ex_s+out_s; if(!tc_s)return;
+    const areas_s=new Set(sr.map(r=>r[4])).size;
+    const on=F.P===gi;
+    spH+=`<tr${on?' style="background:#eef3ff"':''}><td class="dim">${DB.tg[gi]||'?'}</td>
+      <td class="r hi">${ex_s||'&#8212;'}</td>
+      <td class="r md">${out_s||'&#8212;'}</td>
+      <td class="r">${tc_s}</td>
+      <td class="r">${areas_s}</td>
+      <td class="r">${tot_tc?((tc_s/tot_tc)*100).toFixed(1)+'%':'&#8212;'}</td></tr>`;
+  });
+  spH+=`<tr class="tot"><td>Total</td><td class="r">${ex_tc}</td><td class="r">${out_tc}</td><td class="r">${tot_tc}</td><td class="r">${uniq_areas}</td><td class="r">100%</td></tr>`;
+  document.getElementById('TB-tsp').innerHTML=spH;
+}
+
+// ════════ ENQUIRY ════════
+function rE(){
+  // eq_r row: [M, LeadFrom, PassTo, Amt, Gen, State, Area, Contact]
+  const rows=fEnq();const tot=rows.length;
+  document.getElementById('B-enq').textContent=tot+' records';
+  const LEADS=DB.lf,PT=DB.pt;
+
+  // ── Summary table (PASS TO × LEAD FROM) ──
+  document.getElementById('TH-enq').innerHTML=`
+    <tr><th>LEAD FROM</th>${LEADS.map(l=>`<th colspan="2" class="r" style="background:var(--hd3)">${l}</th>`).join('')}<th colspan="2" class="r">Total</th></tr>
+    <tr><th>PASS TO</th>${LEADS.map(()=>`<th class="r">Cnt</th><th class="r">Amt</th>`).join('')}<th class="r">Cnt</th><th class="r">Amt</th></tr>`;
+  let eH='';const gC=LEADS.map(()=>0),gA=LEADS.map(()=>0);let gTC=0,gTA=0;
+  PT.forEach((pt,pti)=>{
+    const ptr=rows.filter(r=>r[2]===pti);if(!ptr.length)return;
+    let pTC=0,pTA=0;let ptR=`<tr class="shd"><td>${pt}</td>`;
+    LEADS.forEach((_,li)=>{const lr=ptr.filter(r=>r[1]===li),c=lr.length,a=lr.reduce((s,r)=>s+r[3],0);gC[li]+=c;gA[li]+=a;pTC+=c;pTA+=a;ptR+=`<td class="r">${c||''}</td><td class="r">${a?'&#x20B9;'+a.toLocaleString('en-IN'):''}</td>`;});
+    gTC+=pTC;gTA+=pTA;ptR+=`<td class="r hi">${pTC}</td><td class="r">${pTA?'&#x20B9;'+pTA.toLocaleString('en-IN'):''}</td></tr>`;eH+=ptR;
+    const months=[...new Set(ptr.map(r=>r[0]))].sort((a,b)=>ptr.filter(r=>r[0]===b).length-ptr.filter(r=>r[0]===a).length);
+    months.forEach(mi=>{
+      const mr=ptr.filter(r=>r[0]===mi);let mTC=0,mTA=0;
+      let mR=`<tr class="sub"><td style="padding-left:14px">${MO[mi]||mi}</td>`;
+      LEADS.forEach((_,li)=>{const lr=mr.filter(r=>r[1]===li),c=lr.length,a=lr.reduce((s,r)=>s+r[3],0);mTC+=c;mTA+=a;mR+=`<td class="r">${c||''}</td><td class="r">${a?'&#x20B9;'+a.toLocaleString('en-IN'):''}</td>`;});
+      mR+=`<td class="r">${mTC}</td><td class="r">${mTA?'&#x20B9;'+mTA.toLocaleString('en-IN'):''}</td></tr>`;eH+=mR;
+    });
+  });
+  eH+=`<tr class="tot"><td>Total</td>${LEADS.map((_,i)=>`<td class="r">${gC[i]||''}</td><td class="r">${gA[i]?'&#x20B9;'+gA[i].toLocaleString('en-IN'):''}</td>`).join('')}<td class="r">${gTC}</td><td class="r">${gTA?'&#x20B9;'+gTA.toLocaleString('en-IN'):''}</td></tr>`;
+  document.getElementById('TB-enq').innerHTML=eH;
+
+  // ── Details table (every row with State, Area, Contact) ──
+  let dH='';
+  rows.forEach((r,idx)=>{
+    const st=DB.est?DB.est[r[5]]||'':'';
+    const ar=DB.ear?DB.ear[r[6]]||'':'';
+    const cn=r[7]||'';
+    const isGen=r[4]===1;
+    dH+=`<tr>
+      <td class="dim">${idx+1}</td>
+      <td><b>${MO[r[0]]||''}</b></td>
+      <td>${DB.lf[r[1]]||''}</td>
+      <td class="dim">${st}</td>
+      <td class="dim">${ar}</td>
+      <td>${cn}</td>
+      <td class="dim">${DB.pt[r[2]]||''}</td>
+      <td class="r">${r[3]?'&#x20B9;'+r[3].toLocaleString('en-IN'):''}</td>
+      <td style="text-align:center">${isGen?'<span style="color:#107c10;font-weight:700">&#x2714; Yes</span>':'<span style="color:#8896b0">&#x2716;</span>'}</td>
+    </tr>`;
+  });
+  document.getElementById('TB-enqd').innerHTML=dH;
+}
+
+
+// ── Chart helper ──
+function dc(id,type,data,extra={}){
+  if(CH[id])CH[id].destroy();
+  const cv=document.getElementById(id);if(!cv)return;
+  const sc=extra.scales||{};
+  const opts={responsive:true,maintainAspectRatio:false,animation:{duration:150},
+    plugins:{legend:{display:false,labels:{color:'#333',font:{size:9},boxWidth:8}},...(extra.plugins||{})},
+    scales:{x:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#888',font:{size:8}},...(sc.x||{})},
+            y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{color:'#888',font:{size:8}},...(sc.y||{})}}};
+  if(type==='doughnut'||type==='pie')delete opts.scales;
+  if(extra.indexAxis==='y')opts.indexAxis='y';
+  if(extra.cutout)opts.cutout=extra.cutout;
+  CH[id]=new Chart(cv.getContext('2d'),{type,data,options:opts});
+}
+
+// ── Zoom ──
+function Z(id,title,mode,tbId){
+  document.getElementById('m-t').textContent=title;
+  const mb=document.getElementById('m-bd');mb.innerHTML='';
+  _ZC.forEach(c=>c.destroy());_ZC=[];
+  if(mode==='chart'){
+    const orig=CH['C-'+id];
+    const d=document.createElement('div');d.style.cssText='height:440px;padding:4px';
+    const cv=document.createElement('canvas');d.appendChild(cv);mb.appendChild(d);
+    document.getElementById('modal').classList.add('show');
+    if(orig)setTimeout(()=>{try{const nc=new Chart(cv.getContext('2d'),{type:orig.config.type,data:JSON.parse(JSON.stringify(orig.config.data)),options:{...orig.config.options,responsive:true,maintainAspectRatio:false,animation:{duration:80}}});_ZC.push(nc);}catch(e){}},80);
+    return;
+  }
+  if(mode==='table'&&tbId){
+    const tb=document.getElementById(tbId);
+    if(tb){const t=tb.closest('table');if(t)mb.innerHTML=`<div class="tsc" style="max-height:510px">${t.outerHTML}</div>`;}
+  }
+  if(mode==='split'&&tbId){
+    const orig=CH['C-'+id];
+    const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:55% 45%;gap:12px;height:440px';
+    const ld=document.createElement('div');const cv=document.createElement('canvas');ld.appendChild(cv);g.appendChild(ld);
+    const td=document.createElement('div');td.style.overflow='auto';
+    const tb=document.getElementById(tbId);
+    if(tb){const t=tb.closest('table');if(t)td.innerHTML=`<div class="tsc" style="max-height:440px">${t.outerHTML}</div>`;}
+    g.appendChild(td);mb.appendChild(g);
+    if(orig)setTimeout(()=>{try{const nc=new Chart(cv.getContext('2d'),{type:orig.config.type,data:JSON.parse(JSON.stringify(orig.config.data)),options:{...orig.config.options,responsive:true,maintainAspectRatio:false,animation:{duration:80}}});_ZC.push(nc);}catch(e){}},80);
+  }
+  document.getElementById('modal').classList.add('show');
+}
+function MZ(){document.getElementById('modal').classList.remove('show');_ZC.forEach(c=>c.destroy());_ZC=[];document.getElementById('m-bd').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')MZ();});
+
+// ── INIT ──
+buildFB();buildSPbar();render();
+</script></body></html>
